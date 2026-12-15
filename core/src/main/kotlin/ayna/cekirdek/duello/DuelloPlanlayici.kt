@@ -9,8 +9,9 @@ data class PlanliDuello(val alan: Alan, val mod: Mod, val sol: Oge, val sag: Oge
 /**
  * Günlük turu hazırlar.
  *
- * - Tur [alanSayisi] alana bölünür. Hedefe ([alanHedefi] düello) ulaşmamış alanlardan verisi
- *   en çok olanlar seçilir: böylece ilk sonuçlar aylar değil iki hafta içinde çıkar. Bütün
+ * - Tur varsayılan olarak tek alandadır (K-23): her öğe bir turda ortalama 2,7 kez görünür.
+ *   Tur [alanSayisi] alana bölünebilir. Hedefe ([alanHedefi] düello) ulaşmamış alanlardan verisi
+ *   en çok olanlar seçilir: böylece ilk alanın sonucu dört turda çıkar. Bütün
  *   alanlar hedefe ulaşınca verisi en az olanlar seçilir.
  * - Her alanda düelloların yarısı hızlı, yarısı rahat moddadır; sıra karıştırılır.
  * - Çift seçimi: o modda en az sorulmuş çiftler önce; diğer modda sorulup bu modda
@@ -19,7 +20,7 @@ data class PlanliDuello(val alan: Alan, val mod: Mod, val sol: Oge, val sag: Oge
  */
 class DuelloPlanlayici(
     private val turBoyu: Int = 40,
-    private val alanSayisi: Int = 2,
+    private val alanSayisi: Int = 1,
     private val alanHedefi: Int = DuelloAnalizi.GUVENILIR_DUELLO,
 ) {
     init {

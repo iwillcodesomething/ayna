@@ -1,5 +1,7 @@
 # Analiz yöntemleri
 
+> **Yön (K-22):** Ayna'nın çekirdeği sosyal medyadan bağımsızdır: uygulama içi modüller M1–M6 ve çapraz doğrulama katmanı. Aşağıdaki "Dışa aktarım modülleri" (D1–D7) rafa kaldırıldı; uygulamada yoktur, Ekrem isterse yalnızca isteğe bağlı ek olarak dönebilir.
+
 Bu belge Ayna'nın **nasıl** analiz yaptığını tek yerde tutar. Bir modül yazılmadan önce buradaki bölümü okunur, yazıldıktan sonra gerçekte ne yapıldığı buraya işlenir. Belge ile kod ayrışırsa belge düzeltilir ve fark `docs/KARARLAR.md`'ye yazılır.
 
 Temel ilke (K-11): Ayna platformların bize verdiği etiketleri göstermez, **kendi algoritmalarımızla** ham veriden kendi sonucumuzu çıkarır. Platformun etiketleri en fazla yan karşılaştırma olarak görünür. Yayımlanmış sistemlerden (makaleler ve açık lisanslı kodlar) tasarım fikri alınır; kod bizimdir. Sızdırılmış ya da lisanssız kod repoya girmez.
@@ -70,7 +72,7 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 **Öğe seti:** Uygulamaya gömülü, bizim yazdığımız Türkçe kelime çiftleri. Görsel yerine sistemin emoji yazı tipi kullanılır (telefon çizer, lisans gerekmez). 12 alan (yemek, müzik, mekân, etkinlik, tatil, iş biçimi, sosyal ortam, hafta sonu, öğrenme biçimi, sanat, spor izleme, zaman kullanımı), alan başına 30 öğe. Hassas kategori öğesi yok. Görsel set (CC0) V1 sonrası ayrıca değerlendirilir; lisansı kayıt altına alınmadan eklenmez.
 
-**Akış:** Günde bir tur, 40 düello, yaklaşık 2 dakika. Turun yarısı "hızlı" (seçenekler 0,8 saniye sonra kaybolur, bilerek düşünme payı bırakılmaz), yarısı "rahat" (süre sınırı yok). Hangi düellonun hangi modda olacağı rastgele ama dengeli atanır. Aynı çift farklı günlerde iki modda da sorulur.
+**Akış:** Bir tur 40 düello, yaklaşık 2 dakika; istenirse arka arkaya birkaç tur. Tur tek alandadır ve hedefe (300 düello) ulaşmamış alanlardan verisi en çok olan seçilir; böylece ilk alanın bulgusu dört turda çıkar (K-23). Turun yarısı "hızlı" (seçenekler 0,8 saniye sonra kaybolur, bilerek düşünme payı bırakılmaz), yarısı "rahat" (süre sınırı yok). Hangi düellonun hangi modda olacağı rastgele ama dengeli atanır. Aynı çift farklı günlerde iki modda da sorulur.
 
 **Algoritma:**
 
@@ -82,9 +84,11 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 **Çıktı:** "Hızlı seçimlerinde 'ev yemeği' ilk 3'te, rahat seçimlerinde 9. sırada" gibi kartlar; alan başına hızlı–rahat korelasyonu.
 
-**En az veri:** Bir alanda en az 150 düello ve her öğe en az 8 kez.
+**En az veri (K-21):** Bir alanda en az 150 geçerli düello ve her öğe en az 8 kez; altında sıralama "ön izleme" diye gösterilir. 300 düelloda sıralama güvenilir kabul edilir. Öğe öğe hızlı–rahat farkı 600 düellodan önce aranmaz.
 
-**Doğrulama:** Bilinen θ değerleriyle sahte kullanıcı simülasyonu; θ'nin geri bulunması (Spearman ≥ 0,85 hedefi). Hızlı modda eklenen sahte fark %90 oranında bulunmalı, eklenmeyen fark karıştırma testinde %5'ten az çıkmalı.
+**Hızlı–rahat farkının testi:** Her öğe için ölçeklenmiş fark |θʰᵢ − θʳᵢ| / √(4/nʰᵢ + 4/nʳᵢ); genel istatistik bunların en büyüğü. Mod etiketleri karıştırılarak (199 kez) p-değeri bulunur. Öğe düzeyindeki bootstrap aralıkları yalnızca genel test p < 0,05 iken yorumlanır; böylece 30 öğe arasında tesadüfen sıfırı dışlayan aralıklar "fark" diye gösterilmez. Kareler toplamı istatistiği denendi, daha zayıf çıktı.
+
+**Doğrulama:** Bilinen θ değerleriyle sahte kullanıcı simülasyonu (`SahteDuelloKullanicisi`, `DuelloTest`). Ölçülen: 300 düelloda iki mod birlikte Spearman ortalama 0,91 (en düşük 0,87), yalnız rahat mod 0,85 (en düşük 0,78); hedef (0,85) tutuyor. Hızlı–rahat farkı (30 öğeden 3'ünde +2 logit, 600 düello): 10 denemede 2–3 bulundu, yanlış alarm 10'da 0–1. **Güç hedefi (%90) tutmuyor**; bu yüzden fark kartları temkinli dille ve yalnızca 600 düellodan sonra çıkar (K-21).
 
 **Nasıl yanlış olabilir:** Yorgunluk, ekranın sol/sağ yanlılığı (seçenek yerleri rastgele, sol seçme oranı ayrıca ölçülür ve %60'ı aşarsa uyarı), alışkanlıkla hep aynı tarafa basma.
 
@@ -223,7 +227,9 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 ---
 
-## Dışa aktarım modülleri
+## Dışa aktarım modülleri (rafta, K-22)
+
+Bu bölüm yalnızca kayıt için duruyor; uygulamada kullanılmaz.
 
 Kaynak: kişinin platformdan kendi indirdiği resmi dışa aktarım (Instagram, TikTok, sonra WhatsApp, YouTube, Spotify, Facebook). Ortak olay biçimine çevrilir: `Olay(zaman, kaynak, tür, hedef, metin?, süre?)`. Ayrıştırıcılar şema sürümü tutar, bilinmeyen alanı atlar ve kapsam raporu verir (V0'daki `ZipEnvanteri` bunun ilk adımıdır).
 
@@ -289,10 +295,10 @@ Boyutlar ortak bir sözlükten gelir: `gece_kullanimi`, `ilgi:<küme>`, `tempo`,
 
 | Kural | Açıklama |
 |---|---|
-| K1 Bağımsız destek | "Güçlü" kart için aynı boyutta en az **iki bağımsız kaynak** aynı yönü göstermeli (örnek: D1 gece payı artışı ve M2 gece ekran süresi artışı). Tek kaynak en fazla "Orta" olur. |
+| K1 Bağımsız destek | "Güçlü" kart için aynı boyutta en az **iki bağımsız kaynak** aynı yönü göstermeli (örnek: M2 gece ekran süresi artışı ve M1'de gece turlarında tepki süresinin uzaması). Tek kaynak en fazla "Orta" olur. |
 | K2 Çelişki | Aynı boyut ve dönemde iki kaynak ters yönde ve ikisi de en az "Orta" ise kart gösterilmez; "verilerin çelişiyor" notu ve iki kanıt "daha fazla veri" listesine yazılır. |
 | K3 Zaman örtüşmesi | Kaynaklar aynı dönemi en az %50 örtüşmeyle kapsamalı. Kapsamıyorsa birbirini destekleyemez. |
-| K4 Bağımsızlık | Aynı ham veriden türeyen iki iddia (örnek: D1 ve D3'ün ikisi de görülen gönderilerden) bağımsız sayılmaz. Her iddia hangi ham tablolardan beslendiğini taşır; ortak tablo varsa tek kaynak sayılır. |
+| K4 Bağımsızlık | Aynı ham veriden türeyen iki iddia (örnek: M1 hızlı–rahat farkı ve M3 tahmin başarısı, ikisi de aynı düello kayıtlarından) bağımsız sayılmaz. Her iddia hangi ham tablolardan beslendiğini taşır; ortak tablo varsa tek kaynak sayılır. |
 | K5 En az veri | Her modülün bu belgedeki en az veri eşiği aşılmadan iddia üretilmez. |
 | K6 Çoklu karşılaştırma | Bir analiz turunda test edilen bütün iddialar için Benjamini–Hochberg düzeltmesi (yanlış keşif oranı %10). Çok sayıda boyut tarandığı için tek tek p < 0,05 yeterli değildir. |
 | K7 Kararlılık | İddia, verinin tek ve çift haftalarında ayrı ayrı hesaplandığında aynı yönde olmalı. |
