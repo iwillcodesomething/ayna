@@ -19,10 +19,6 @@ android {
         versionCode = (System.getenv("AYNA_SURUM_KODU") ?: "1").toInt()
         versionName = System.getenv("AYNA_SURUM_ADI") ?: "0.0.1-yerel"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        ndk {
-            // S25+ arm64; x86_64 yalnızca CI emülatör testi için.
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
     }
 
     signingConfigs {
@@ -45,13 +41,13 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("ayna")
-            ndk {
-                abiFilters.clear()
-                abiFilters += listOf("arm64-v8a")
-            }
+            // S25+ arm64-v8a; başka mimari APK'yı büyütür.
+            ndk { abiFilters += listOf("arm64-v8a") }
         }
         debug {
             signingConfig = signingConfigs.getByName("ayna")
+            // x86_64 yalnızca CI emülatör testi için.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
     }
 
