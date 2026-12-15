@@ -1,0 +1,118 @@
+name: Derle ve sına
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    name: Çekirdek testleri, APK ve izin denetimi
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AYNA_SURUM_KODU: ${{ github.run_number }}
+      AYNA_SURUM_ADI: 0.0.${{ github.run_number }}-v0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Çekirdek testleri (telefonsuz)
+        run: ./gradlew --no-daemon :core:test
+
+      - name: Sahte Instagram dışa aktarımı üret
+        run: ./gradlew --no-daemon :core:sahteVeriUret -Pcikti=$PWD/dagitim -Ptohum=42
+
+      - name: APK derle
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: INTERNET izni denetimi
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump permissions "$APK" | tee izinler.txt
+          if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" izinler.txt; then
+            echo "::error::APK internet izni istiyor. Ayna'da bu yasak."
+            exit 1
+          fi
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          cp "$APK" dagitim/ayna.apk
+          ls -la dagitim
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ayna-dagitim
+          path: dagitim/
+          if-no-files-found: error
+
+  emulator:
+    name: Emülatörde şifreli veritabanı testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: KVM'yi aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test APK'larını önceden derle
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+
+  yayinla:
+    name: Release'e koy
+    needs: derle
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ayna-dagitim
+          path: dagitim
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ayna-v0.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Ayna 0.0.${{ github.run_number }} (${{ github.ref_name }})
+          make_latest: "true"
+          body: |
+            Otomatik derleme. Dal: `${{ github.ref_name }}`, kayıt: `${{ github.sha }}`.
+
+            - `ayna.apk`: S25+ için Android uygulaması (internet izni yok).
+            - `ornek-instagram-sahte.zip`: tamamen uydurma Instagram dışa aktarımı; uygulamayı denemek için.
+            - `ornek-instagram-sahte.beklenen.json`: sahte verinin cevap anahtarı.
+
+            Sabit indirme bağlantısı: https://github.com/${{ github.repository }}/releases/latest/download/ayna.apk
+          files: |
+            dagitim/ayna.apk
+            dagitim/ornek-instagram-sahte.zip
+            dagitim/ornek-instagram-sahte.beklenen.json

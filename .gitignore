@@ -10,3 +10,6 @@ captures/
 *.zip
 !core/src/test/resources/**/*.zip
 gercek-veri/
+!app/imza/gelistirme.p12
+*.jks
+*.keystore
