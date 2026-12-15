@@ -83,25 +83,25 @@ private fun DuelloModulKarti(git: (Ekran) -> Unit) {
         }
     }
     Kart("1 · Hızlı düello") {
-        Text("İki seçenekten birine dokunursun. Hızlı turlarda sezgini, rahat turlarda düşünülmüş tercihini ölçer; söylediğin tercihle karşılaştırır.")
+        Text("İki seçenekten birine dokunursun (örneğin 🍕 Pizza mı 🍣 Suşi mi). Acele ettiğinde neyi, düşündüğünde neyi seçtiğini ve \"severim\" dediğinle gerçekten seçtiğinin tutup tutmadığını gösterir.")
         val k = kayitlar
         if (k == null) {
             Text("Yükleniyor…")
         } else {
             val dolu = enDoluAlan(k)
             if (dolu == null) {
-                Text("Henüz oynamadın. Bir tur 40 düello, yaklaşık 2 dakika.")
+                Text("Henüz oynamadın. Bir tur 40 seçim, yaklaşık 2 dakika.")
             } else {
                 val (alan, sayi) = dolu
                 val hedef = DuelloAnalizi.EN_AZ_DUELLO
                 LinearProgressIndicator(progress = { (sayi.toFloat() / hedef).coerceAtMost(1f) }, modifier = Modifier.fillMaxWidth())
                 val kalanTur = ((hedef - sayi).coerceAtLeast(0) + 39) / 40
                 Text(
-                    if (sayi >= hedef) "${alan.ad}: $sayi düello, ilk bulgu hazır."
-                    else "${alan.ad}: $sayi/$hedef düello. İlk bulguya yaklaşık $kalanTur tur kaldı.",
+                    if (sayi >= hedef) "${alan.ad}: $sayi seçim, ilk sonuç hazır."
+                    else "${alan.ad}: $sayi/$hedef seçim. İlk sonuca yaklaşık $kalanTur tur kaldı.",
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text("Toplam ${k.size} düello.", style = MaterialTheme.typography.bodySmall)
+                Text("Toplam ${k.size} seçim.", style = MaterialTheme.typography.bodySmall)
             }
         }
         hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }

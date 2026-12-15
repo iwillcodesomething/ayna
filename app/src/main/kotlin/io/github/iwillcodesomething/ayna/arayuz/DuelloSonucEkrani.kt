@@ -117,10 +117,10 @@ private fun TurOzetiKarti(t: TurOzeti) {
     val secilen = k.filter { it.secilenId != null }
     val sol = if (secilen.isEmpty()) 0 else secilen.count { it.solSecildi } * 100 / secilen.size
     val atlanan = k.count { it.secilenId == null }
-    Kart("Bu tur: ${k.size} düello") {
-        Text("Ortanca tepki süresi: hızlıda ${ortanca(Mod.HIZLI)}, rahatta ${ortanca(Mod.RAHAT)}.")
-        Text("Soldaki seçeneği seçme oranın %$sol." + if (sol > 60 || sol < 40) " Bu, yer alışkanlığına işaret edebilir; sonraki turda ekranın iki yanına eşit bakmaya çalış." else "")
-        if (atlanan > 0) Text("$atlanan düello süre dolduğu için atlandı.")
+    Kart("Bu tur: ${k.size} seçim") {
+        Text("Karar verme sürende ortası: hızlı sorularda ${ortanca(Mod.HIZLI)}, rahat sorularda ${ortanca(Mod.RAHAT)}.")
+        Text("Her 100 seçimin yaklaşık $sol tanesinde soldakine dokundun." + if (sol > 60 || sol < 40) " Bu, seçenekten çok ekranın bir yanına alıştığını gösterebilir; sonraki turda iki yana eşit bakmaya çalış." else "")
+        if (atlanan > 0) Text("$atlanan soruda süre doldu, onlar sayılmadı.")
     }
 }
 
@@ -130,20 +130,20 @@ private fun AlanKarti(a: AlanGorunumu, git: (Ekran) -> Unit) {
         val hedef = DuelloAnalizi.EN_AZ_DUELLO
         LinearProgressIndicator(progress = { (a.gecerli.toFloat() / hedef).coerceAtMost(1f) }, modifier = Modifier.fillMaxWidth())
         if (a.analiz == null) {
-            Text("${a.gecerli}/$hedef geçerli düello. Aşağıdaki sıralama ön izlemedir; ${hedef} düellodan önce değişebilir.", style = MaterialTheme.typography.bodySmall)
+            Text("Bu konuda ${a.gecerli} seçim yaptın. Sonuç $hedef seçimde kesinleşir; o zamana kadar aşağıdaki sıralama değişebilir.", style = MaterialTheme.typography.bodySmall)
         } else {
             a.kartlar.forEach { Text("• $it") }
         }
-        Text("Seçimlerine göre ilk 5", fontWeight = FontWeight.SemiBold)
+        Text("Seçimlerine göre en sevdiğin 5", fontWeight = FontWeight.SemiBold)
         a.sira.take(5).forEachIndexed { i, id -> Text("${i + 1}. ${ad(id)}") }
         if (a.gecerli >= 40) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Hızlıda", fontWeight = FontWeight.SemiBold)
+                    Text("Acele ettiğinde", fontWeight = FontWeight.SemiBold)
                     a.hizliIlk.take(3).forEach { Text(ad(it), style = MaterialTheme.typography.bodySmall) }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Rahatta", fontWeight = FontWeight.SemiBold)
+                    Text("Düşündüğünde", fontWeight = FontWeight.SemiBold)
                     a.rahatIlk.take(3).forEach { Text(ad(it), style = MaterialTheme.typography.bodySmall) }
                 }
             }
@@ -151,15 +151,15 @@ private fun AlanKarti(a: AlanGorunumu, git: (Ekran) -> Unit) {
         HorizontalDivider()
         val b = a.beyan
         if (b == null) {
-            Text("Kendi ilk 5'ini söylersen, söylediğinle seçimlerini karşılaştırırım.")
+            Text("Bu konuda en sevdiğin 5 şeyi kendin sıralarsan, söylediğinle seçtiğini karşılaştırırım.")
             OutlinedButton(onClick = { git(Ekran.BeyanAl(a.alan)) }) { Text("İlk 5'imi söyle") }
         } else {
-            Text("Söylediğin ve seçimlerin", fontWeight = FontWeight.SemiBold)
+            Text("Söylediğin ile seçtiğin", fontWeight = FontWeight.SemiBold)
             a.beyanYerleri.forEachIndexed { i, (id, yer) ->
-                Text("${i + 1}. ${ad(id)} → seçimlerinde $yer.")
+                Text("Sen ${i + 1}. dedin: ${ad(id)}. Seçimlerinde $yer. sırada.")
             }
             val ortak = a.beyanYerleri.count { it.second <= 5 }
-            Text("Söylediğin 5'ten $ortak tanesi seçimlerinde de ilk 5'te." + if (a.analiz == null) " (ön izleme)" else "")
+            Text("Söylediğin 5'ten $ortak tanesi seçimlerinde de ilk 5'te." + if (a.analiz == null) " Bu henüz kesinleşmedi." else "")
             OutlinedButton(onClick = { git(Ekran.BeyanAl(a.alan)) }) { Text("İlk 5'imi yeniden söyle") }
         }
     }

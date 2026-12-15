@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -76,7 +78,9 @@ fun DuelloEkrani(modifier: Modifier, bitti: (TurOzeti) -> Unit, vazgec: () -> Un
         }
     }
 
-    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val kaydirma = rememberScrollState()
+    val kaydir = if (asama == Asama.OYUN) Modifier else Modifier.verticalScroll(kaydirma)
+    Column(modifier.fillMaxSize().then(kaydir), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(8.dp))
         val h = hata
         if (h != null) {
@@ -86,10 +90,20 @@ fun DuelloEkrani(modifier: Modifier, bitti: (TurOzeti) -> Unit, vazgec: () -> Un
             Asama.YUKLENIYOR -> Text("Tur hazırlanıyor…")
             Asama.ANLATIM -> {
                 Text("Hızlı düello", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Bu tur: ${tur.firstOrNull()?.alan?.ad ?: ""}, ${tur.size} düello.")
-                Text("Üstte HIZLI yazıyorsa ilk aklına geleni seç: seçenekler 0,8 saniye sonra kaybolur, yine de yerlerine dokunabilirsin. 4 saniyede seçmezsen düello atlanır.")
-                Text("Üstte RAHAT yazıyorsa acele etme, düşünerek seç.")
-                Text("Doğru ya da yanlış cevap yok. Yarıda bırakırsan oynadığın kısım kaydedilir.", style = MaterialTheme.typography.bodySmall)
+                Kart("Ne yapacaksın?") {
+                    Text("Ekranda iki seçenek çıkacak, örneğin 🍕 Pizza ile 🍣 Suşi. Hangisini daha çok istiyorsan ona dokun. Bu tur ${tur.size} seçim, yaklaşık 2 dakika sürer.")
+                    Text("Bu turun konusu: ${tur.firstOrNull()?.alan?.ad ?: ""}.")
+                }
+                Kart("Neyi ölçüyor?") {
+                    Text("Seçimlerin iki şekilde soruluyor:")
+                    Text("• Üstte kırmızı HIZLI yazıyorsa seçenekler 0,8 saniye görünür. Düşünmeye vakit yok, içgüdün seçer.")
+                    Text("• Üstte mavi RAHAT yazıyorsa istediğin kadar düşün. Bu, kararını ölçer.")
+                    Text("Ayna ikisini karşılaştırır: içgüdün ile kararın aynı şeyi mi istiyor, farklı mı? Bir de \"ben şunu severim\" dediğin şeyle gerçekten seçtiğin şey tutuyor mu, ona bakar.")
+                }
+                Kart("Sonunda ne göreceksin?") {
+                    Text("Örnek bir sonuç: \"Acele ettiğinde hep 🍔 Hamburger'i seçiyorsun, düşündüğünde 🥗 Salata'yı. En sevdiğim dediğin 🍝 Makarna seçimlerinde 7. sırada.\"")
+                    Text("İlk sıralama birkaç turda çıkar; sonuç bu konuda 150 seçimde kesinleşir. Doğru ya da yanlış cevap yok. Yarıda bırakırsan yaptığın seçimler kaydedilir.", style = MaterialTheme.typography.bodySmall)
+                }
                 Button(onClick = { asama = Asama.OYUN }, modifier = Modifier.testTag("basla")) { Text("Başla") }
                 TextButton(onClick = vazgec) { Text("‹ Ana ekran") }
             }
@@ -159,7 +173,7 @@ private fun DuelloOyunu(
     }
 
     LinearProgressIndicator(progress = { indeks.toFloat() / tur.size }, modifier = Modifier.fillMaxWidth())
-    Text("${indeks + 1}/${tur.size} · ${d.alan.ad}", style = MaterialTheme.typography.bodySmall)
+    Text("${indeks + 1}. seçim / ${tur.size} · ${d.alan.ad}", style = MaterialTheme.typography.bodySmall)
     val hizli = d.mod == Mod.HIZLI
     Text(
         if (hizli) "HIZLI" else "RAHAT",
@@ -170,7 +184,7 @@ private fun DuelloOyunu(
         textAlign = TextAlign.Center,
     )
     Text(
-        if (hizli) "İlk aklına geleni seç" else "Düşünerek seç",
+        if (hizli) "İlk aklına geleni seç. Bu soru içgüdünü ölçüyor." else "Acele etme. Bu soru kararını ölçüyor.",
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
     )

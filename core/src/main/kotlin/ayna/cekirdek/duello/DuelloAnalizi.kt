@@ -91,8 +91,8 @@ object DuelloAnalizi {
         for (k in gecerli) { sayim.merge(k.solId, 1, Int::plus); sayim.merge(k.sagId, 1, Int::plus) }
         val enAzGorulen = ogeler.minOf { sayim[it] ?: 0 }
         val eksik = when {
-            gecerli.size < EN_AZ_DUELLO -> "Bu alanda ${gecerli.size} geçerli düello var, en az $EN_AZ_DUELLO gerekiyor."
-            enAzGorulen < OGE_BASINA_EN_AZ -> "Bazı öğeler $enAzGorulen kez görüldü, her öğe en az $OGE_BASINA_EN_AZ kez görülmeli."
+            gecerli.size < EN_AZ_DUELLO -> "Bu konuda ${gecerli.size} seçim yaptın. Sonucun kesinleşmesi için $EN_AZ_DUELLO seçim gerekiyor."
+            enAzGorulen < OGE_BASINA_EN_AZ -> "Bazı seçenekler sana henüz yeterince çıkmadı; bir iki tur daha oynayınca sonuç kesinleşir."
             else -> null
         }
 

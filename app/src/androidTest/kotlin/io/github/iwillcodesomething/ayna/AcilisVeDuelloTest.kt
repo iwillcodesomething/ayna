@@ -35,7 +35,7 @@ class AcilisVeDuelloTest {
         kural.onNodeWithText("2 · Telefon ritmi").assertExists()
         kural.onNodeWithText("Tur oyna").performScrollTo().performClick()
         kural.waitUntil(15_000) { kural.onAllNodesWithTag("basla").fetchSemanticsNodes().isNotEmpty() }
-        kural.onNodeWithTag("basla").performClick()
+        kural.onNodeWithTag("basla").performScrollTo().performClick()
         repeat(4) { i ->
             kural.mainClock.advanceTimeBy(600)
             kural.waitForIdle()
@@ -46,6 +46,6 @@ class AcilisVeDuelloTest {
         }
         kural.onNodeWithText("Turu bitir").performClick()
         kural.waitUntil(15_000) { kural.onAllNodesWithText("Hızlı düello sonuçları").fetchSemanticsNodes().isNotEmpty() }
-        kural.waitUntil(30_000) { kural.onAllNodesWithText("Seçimlerine göre ilk 5").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(30_000) { kural.onAllNodesWithText("Seçimlerine göre en sevdiğin 5").fetchSemanticsNodes().isNotEmpty() }
     }
 }
