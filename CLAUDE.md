@@ -6,7 +6,7 @@ Bu repoda çalışan her geliştirici (insan ya da yapay zekâ) bu kurallara uya
 
 1. **INTERNET izni yok.** Manifestte INTERNET ve ACCESS_NETWORK_STATE `tools:node="remove"` ile kilitli. İzin ekleyen bir bağımlılık eklenmez; CI APK'yı tarar.
 2. **Dış API yok.** Çalışma anında hiçbir ağ çağrısı, hesap girişi, kazıma, resmi olmayan API yok. Modeller APK'nın içinde gelir.
-3. **Gerçek kişisel veri repoya girmez.** Testlerde yalnızca `SahteInstagramUreteci` ya da yapısı korunup içeriği tamamen uydurulmuş örnekler kullanılır. `.zip` dosyaları `.gitignore`'da.
+3. **Gerçek kişisel veri repoya girmez.** Testlerde yalnızca sahte kullanıcı simülasyonları (`SahteDuelloKullanicisi` vb.) ya da içeriği tamamen uydurulmuş örnekler kullanılır. `.zip` dosyaları `.gitignore`'da.
 4. **Kendi algoritmalarımız (K-11).** Yayımlanmış sistemlerden tasarım fikri alınır; sızdırılmış ya da lisanssız kod kopyalanmaz. Kaynaklar `docs/ANALIZ-YONTEMLERI.md`'de atıfla anılır. Model ya da kütüphane eklemeden önce lisansı KARARLAR'a yazılır.
 5. **Korumalar.** Sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı ve kişilik teşhisi yok. Kart metinleri `Korumalar.gecerMi`'den geçer. Başkasının mesaj metni hiçbir analize girmez (`Olay` bunu reddeder). Yüz tanıma yok.
 6. **Kanıt ve güven.** Her bulgu kanıt sayısı ve güven düzeyiyle gelir; zayıf bulgu gösterilmez; zaman serisi bulguları karıştırma testinden geçer (K-19); kartlar çapraz doğrulama katmanından geçer.

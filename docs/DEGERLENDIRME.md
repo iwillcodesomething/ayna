@@ -4,7 +4,7 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 
 ## Doğrulama yolları
 
-1. **Sahte dışa aktarımlar:** `SahteInstagramUreteci` bilinen örüntüler ekler; analiz bunları bulmalı, eklenmemiş örüntü bulmamalı.
+1. **Sahte kullanıcılar:** `SahteDuelloKullanicisi` gibi simülasyonlar bilinen gizli değerlerle oynar; analiz bunları bulmalı, eklenmemiş örüntü bulmamalı. (V0'daki `SahteInstagramUreteci` rafta, K-22.)
 2. **Karıştırma testi:** Zaman damgaları ya da seri karıştırılır; gerçek örüntü kaybolmalı.
 3. **Geçmişte tutulan dönem:** Son 2 ay görülmeden profil çıkarılır, son 2 ayı ne kadar öngördüğü ölçülür.
 4. **Kendi beyanın:** Kartlardaki "doğru / kısmen / yanlış / bilmiyordum" düğmeleri (cihazda kalır).
@@ -16,17 +16,18 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 | İnternet | APK'da INTERNET izni | Yok | Her sürüm | V0: yok (CI `aapt2`) |
 | Üreteç biçimi | Sahte ZIP'teki JSON dosyalarının envanterde tanınma oranı | %100 | V0 | V0: %100 (üretecin bütün JSON dosyaları) |
 | Eklenen örüntüyü bulma | Sahte veride eklenen gece payı değişimi | Oturum sayıları birebir; değişim haftası ±1 | V0 | V0: oturum ve gece sayıları 26 haftada birebir; değişim haftası 12 (beklenen 12); karıştırma p < 0,01 |
-| Sahte bulgu | Örüntüsüz veride p < 0,05 çıkan değişim | ≤ %5 | V0–V8 | V0: 40 sahte veri setinde ≤ 4 (test geçti) |
+| Sahte bulgu | Örüntüsüz veride p < 0,05 çıkan değişim | ≤ %5 | V0–V7 | V0: 40 sahte veri setinde ≤ 4 (test geçti) |
 | Koruma testleri | Hassas kelime, kişilik sıfatı, başkasının metni | 0 | Her sürüm | V0: liste ve `Olay` kısıtı testte |
-| Ayrıştırma kapsamı | Gerçek dışa aktarımdaki tanınan JSON oranı | ≥ %95 | V2 | V0 envanteriyle Ekrem'in telefonunda ölçülecek |
-| θ geri bulma (M1) | Spearman | ≥ 0,85 | V1 | — |
+| θ geri bulma (M1) | Spearman, 300 düello, 10 sahte kullanıcı | ≥ 0,85 | V1 | İki mod birlikte ort. 0,91 (en düşük 0,87); yalnız rahat ort. 0,85 (en düşük 0,78). 150 düelloda ort. 0,79 (K-21) |
+| Hızlı–rahat farkı (M1) | 3/30 öğede +2 logit, 600 düello, 10 deneme | %90 bulunmalı | V1 | **Tutmadı:** 2–3/10. Kartlar 600 düellodan sonra ve temkinli dille (K-21) |
+| Sahte fark (M1) | Fark eklenmemiş, 600 düello, 10 deneme | ≤ %5 | V1 | 0–1/10 genel; öğe düzeyinde 0–2/300 |
+| Açılış (uygulama) | Emülatörde soğuk açılış, onay, tur, sonuç ekranı | Geçmeli | V1 | Android 14 ve 15 (CI) |
 | Döngü bulma (M2) | Eklenen döngülerden bulunan | ≥ %90 | V2 | — |
 | Otomatik pilot (M3) | Rastgele kullanıcıda başarı | Şans düzeyi | V3 | — |
 | Konu doğruluğu (M4) | Etiketli sahte set | ≥ %80 | V4 | — |
 | Tema bulma (M5) | Sahte günlük metinler | ≥ %80 | V5 | — |
 | F0 hatası (M6) | Sentetik ses | ≤ 3 Hz | V6 | — |
-| İlgi öngörüsü (D2) | Tutulan 2 ay, ilk 5 konu | ≥ 3/5 | V7 | — |
-| Çapraz katman | Rastgele 50 boyutta Güçlü kart | ≤ %5 | V8 | — |
-| Kullanıcı onayı | "Doğru" ya da "kısmen" oranı | ≥ %70 | V8 | — |
-| Yeni bilgi | "Bunu bilmiyordum" oranı | ≥ %30 | V8 | — |
-| Hız | 3 yıllık Instagram dışa aktarımının S25+'ta modelsiz analizi | ≤ 2 dakika | V2 | — |
+| Çapraz katman | Rastgele 50 boyutta Güçlü kart | ≤ %5 | V7 | — |
+| Kullanıcı onayı | "Doğru" ya da "kısmen" oranı | ≥ %70 | V7 | — |
+| Yeni bilgi | "Bunu bilmiyordum" oranı | ≥ %30 | V7 | — |
+| Hız | Düello sonuç ekranının S25+'ta hesaplanması (600 düello) | ≤ 5 saniye | V1 | Gerçek telefonda ölçülecek |

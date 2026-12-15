@@ -1,41 +1,46 @@
 # Ayna
 
-**Kendi verinle kendini tanı.** Ayna, kişinin kendi verisini (Instagram gibi platformlardan resmi yolla indirdiği dışa aktarımlar ve uygulamanın kendi içinde topladığı veriler) **yalnızca telefonda**, bizim yazdığımız algoritmalarla analiz eden bir Android uygulamasıdır.
+**Kendi tepkilerinle kendini tanı.** Ayna, kısa oyunlardaki seçimlerinden ve telefonu kullanma ritminden, **yalnızca telefonda** ve **bizim yazdığımız algoritmalarla** seni sana gösteren bir Android uygulamasıdır. Sosyal medya hesabı, dışa aktarım dosyası ya da dış servis gerekmez (K-22).
 
 - **İnternet izni yok.** Uygulama veriyi hiçbir yere gönderemez; bu, manifestte ve her derlemede denetlenir.
 - **Dış API yok.** Hesaba giriş yok, kazıma yok, sunucu yok.
-- **Kendi algoritmalarımız.** Platformun sana taktığı etiketleri göstermek değil, ham verinden kendi sonucunu çıkarmak (docs/KARARLAR.md, K-11).
-- **Korumalar.** Sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı ve kişilik teşhisi yok; başkasının mesaj metni analiz edilmez.
+- **Kendi algoritmalarımız.** Bradley–Terry, karıştırma testleri, bootstrap gibi açık yöntemleri kendimiz yazıyoruz (docs/ANALIZ-YONTEMLERI.md).
+- **Korumalar.** Sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı ve kişilik teşhisi yok.
 
 ## İndir
 
 En son APK: **https://github.com/iwillcodesomething/ayna/releases/latest/download/ayna.apk**
 
-Denemek için tamamen uydurma bir Instagram dışa aktarımı: [ornek-instagram-sahte.zip](https://github.com/iwillcodesomething/ayna/releases/latest/download/ornek-instagram-sahte.zip)
+Telefonda kurma ve deneme adımları: [docs/S25-DENEME.md](docs/S25-DENEME.md)
 
-Telefonda deneme adımları: [docs/S25-DENEME.md](docs/S25-DENEME.md)
+## Uygulamayı açınca
+
+Ana ekranda tek cümlelik açıklama ve altı modülün kartı var; her kart bir bulguya ne kadar kaldığını gösterir.
+
+1. **Hızlı düello** (oynanabilir): 40 düelloluk turlar; hızlı ve rahat seçimler, tepki süresi, söylediğin ilk 5 ile seçimlerinin karşılaştırması.
+2. **Telefon ritmi** (izin ve ilk ölçüm hazır; ritim analizi sıradaki sürümde).
+3. Kendini tahmin, 4. Galeri hafızası, 5. Serbest yazı, 6. Ses enerjisi (sırada).
 
 ## Durum
 
-Şu an **V0 (temel)**. Ayrıntı: [docs/DURUM.md](docs/DURUM.md).
+Ayrıntı: [docs/DURUM.md](docs/DURUM.md).
 
 ## Belgeler
 
 | Belge | İçerik |
 |---|---|
-| [docs/YOL-HARITASI.md](docs/YOL-HARITASI.md) | Sürümler V0–V9 |
-| [docs/ANALIZ-YONTEMLERI.md](docs/ANALIZ-YONTEMLERI.md) | Her modülün girdisi, algoritması, modeli, doğrulaması; çapraz doğrulama katmanı |
+| [docs/YOL-HARITASI.md](docs/YOL-HARITASI.md) | Sürümler |
+| [docs/ANALIZ-YONTEMLERI.md](docs/ANALIZ-YONTEMLERI.md) | Her modülün girdisi, algoritması, doğrulaması; çapraz doğrulama katmanı |
 | [docs/KARARLAR.md](docs/KARARLAR.md) | Numaralı karar günlüğü |
-| [docs/GIZLILIK.md](docs/GIZLILIK.md) | Güvenlik modeli ve korumalar, her kuralın testi |
-| [docs/VERI-KAYNAKLARI.md](docs/VERI-KAYNAKLARI.md) | Dışa aktarımların nasıl isteneceği ve alanları |
+| [docs/GIZLILIK.md](docs/GIZLILIK.md) | Güvenlik modeli ve korumalar |
 | [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md) | Hedefler ve ölçülen değerler |
 | [docs/S25-DENEME.md](docs/S25-DENEME.md) | Telefonda deneme adımları |
+| [docs/VERI-KAYNAKLARI.md](docs/VERI-KAYNAKLARI.md) | Rafa kaldırılan dışa aktarım çalışmasının notları (K-22) |
 
 ## Geliştirme
 
 ```
 ./gradlew :core:test            # analiz çekirdeği, telefon gerekmez
-./gradlew :core:sahteVeriUret   # sahte Instagram dışa aktarımı üretir (core/build/sahte)
 ./gradlew :app:assembleRelease  # APK (Android SDK gerekir)
 ```
 
@@ -43,10 +48,10 @@ Android SDK'sı olmayan makinede yalnızca çekirdek: `AYNA_SADECE_CEKIRDEK=1 gr
 
 Yapı:
 
-- `core/` saf Kotlin/JVM analiz çekirdeği: ortak olay biçimi, Meta metin düzeltme, ZIP envanteri, oturumlar, değişim noktası, korumalar, sahte veri üreteci.
+- `core/` saf Kotlin/JVM analiz çekirdeği: düello öğe seti, planlayıcı, Bradley–Terry, hızlı–rahat analizi, sahte kullanıcı simülasyonu, oturumlar, değişim noktası, korumalar. (Dışa aktarım kodu `zip/` ve `uretec/SahteInstagramUreteci` rafta durur, uygulamada kullanılmaz.)
 - `app/` Android uygulaması (Kotlin + Jetpack Compose, SQLCipher).
 
-Gerçek kişisel veri **asla** repoya girmez; testlerde yalnızca sahte üreteç kullanılır.
+Gerçek kişisel veri **asla** repoya girmez; testlerde yalnızca sahte kullanıcı simülasyonu kullanılır.
 
 ## Lisans
 

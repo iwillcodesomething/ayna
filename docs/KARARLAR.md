@@ -128,3 +128,28 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 - **Karar:** K-11 ve K-12'den sonra sürümler: V0 Temel, V1 Hızlı düello, V2 Telefon ritmi + Instagram ayrıştırıcı, V3 Kendini tahmin, V4 Galeri hafızası, V5 Serbest yazı, V6 Ses enerjisi, V7 Dışa aktarım analizleri, V8 Çapraz doğrulama ve rapor, V9 Yayın. İlk yol haritasındaki V1–V8 bu düzene taşındı (bkz. YOL-HARITASI).
 - **Neden:** Ekrem'in istediği sıra (M1→M6) korunurken Instagram ayrıştırıcısı ritim modülüyle birlikte geliyor; ikisi aynı ritim analizini kullanıyor ve birbirini çapraz doğruluyor.
 - **Kimin:** Claude.
+
+### K-21 Düello eşikleri ölçülen değerlere göre
+- **Tarih:** 2026-12-15
+- **Karar:** Bir alanda 150 geçerli düellodan önce sonuç gösterilmez (yalnızca "ön izleme" sırası), 300 düelloda sıralama güvenilir sayılır, öğe öğe hızlı–rahat farkı 600 düellodan önce aranmaz. Hızlı–rahat testi en büyük ölçeklenmiş öğe farkının karıştırma testidir; öğe aralıkları ancak genel test anlamlıysa yorumlanır.
+- **Neden:** Simülasyonda 150 düelloda sıralama geri bulma Spearman ortalama 0,79'da kaldı, 300'de 0,90'a çıktı. Hızlı–rahat farkı 600 düelloda bile 10 denemede 2–3 kez bulunuyor; %90 güç hedefi tutmadı. Yanlış alarm 10'da 0–1. Göstermek yerine eşiği yükseltmek ve dili temkinli tutmak seçildi.
+- **Reddedilen:** Kareler toplamı istatistiği (daha zayıf); öğe başına Benjamini–Hochberg (999 karıştırmayla bile daha zayıf ve telefonda yavaş).
+- **Kimin:** Claude.
+
+### K-22 Sosyal medyadan bağımsız çekirdek; dışa aktarım rafta
+- **Tarih:** 2026-12-15
+- **Karar:** Ayna'nın çekirdeği uygulama içi modüller (M1–M6) ve çapraz doğrulama katmanıdır. Instagram ve diğer platform dışa aktarımlarının okunması (eski D1–D7, V0'daki ZIP seçici) uygulamadan kaldırıldı. Çekirdekteki `zip/` ve sahte Instagram üreteci kodu rafta durur, uygulamada kullanılmaz. Ekrem isterse ileride yalnızca isteğe bağlı bir ek olarak dönebilir.
+- **Neden:** Ekrem: "demedim mi ben sana sosyal medyadan bağımsız bi algoritma fikri bul diye". V0 ana ekranının merkezi dosya seçiciydi; bu istenen ürün değildi.
+- **Kimin:** Ekrem (yön), Claude (ayrıntı).
+
+### K-23 Tek alanlı turlar
+- **Tarih:** 2026-12-15
+- **Karar:** Bir düello turu tek alandadır; hedefe ulaşmamış alanlardan verisi en çok olan seçilir.
+- **Neden:** İki alana bölünen turlarda ilk bulgu için 8 tur gerekiyordu; tek alanda her öğe bir turda ortalama 2,7 kez görünür ve ilk bulgu 4 turda çıkar.
+- **Kimin:** Claude.
+
+### K-24 Çökme kaydı ve emülatörde açılış testi
+- **Tarih:** 2026-12-15
+- **Karar:** Uygulama çökerse hatanın teknik ayrıntısı telefonun içinde, yedeklenmeyen bir dosyaya yazılır ve bir sonraki açılışta ana ekranda gösterilir (kişisel veri yok; internet olmadığı için kendiliğinden hiçbir yere gitmez). CI'da uygulama Android 14 ve 15 emülatöründe soğuk açılır, ilk onay geçilir, bir tur oynanır, sonuç ekranı açılır. Bu testler geçmeden APK yayınlanmaz.
+- **Neden:** Ekrem V0'ın S25+ üzerinde "çalışmadığını" söyledi; V0'da yalnızca veritabanı test ediliyordu, ekranlar hiç açılmamıştı.
+- **Kimin:** Claude.

@@ -1,48 +1,37 @@
 # S25+ üzerinde deneme
 
-## V0
-
-V0'da analiz kartı yok. Amaç üç şeyi telefonda görmek: uygulama açılıyor mu, Instagram dışa aktarımının içinde neler var, Android kullanım geçmişini ne kadar geriye tutuyor.
+## V1 Hızlı düello
 
 ### 1. Kur
 
 1. Telefonda şu bağlantıyı aç: https://github.com/iwillcodesomething/ayna/releases/latest/download/ayna.apk
-2. İndirilen `ayna.apk`'ya dokun. Samsung "bilinmeyen uygulamalar" uyarısı verirse tarayıcına bu seferlik izin ver.
-3. Play Protect "tanınmayan geliştirici" derse "Yine de yükle"yi seç. (Uygulama herkese açık geliştirme anahtarıyla imzalı, bkz. KARARLAR K-13.)
+2. İndirilen `ayna.apk`'ya dokun.
+3. Kurulum engellenirse sırayla bunlara bak:
+   - **Otomatik Engelleyici** (Samsung): Ayarlar > Güvenlik ve gizlilik > Otomatik Engelleyici açıksa mağaza dışı uygulamaları sessizce engeller. Kurulum için kapat, kurduktan sonra yeniden açabilirsin.
+   - **Bilinmeyen uygulamaları yükle:** Samsung, dosyayı açtığın uygulama (Chrome, Samsung Internet ya da Dosyalarım) için izin ister; bu seferlik ver.
+   - **Play Protect** "tanınmayan geliştirici" derse "Ayrıntılar > Yine de yükle". (Uygulama herkese açık geliştirme anahtarıyla imzalı, KARARLAR K-13.)
+4. Eski V0 kuruluysa yeni sürüm üstüne kurulur; silmen gerekmez.
 
-### 2. Önce sahte veriyle dene
+### 2. Aç
 
-1. https://github.com/iwillcodesomething/ayna/releases/latest/download/ornek-instagram-sahte.zip dosyasını indir.
-2. Ayna'yı aç, 18+ onayını ver.
-3. "ZIP dosyası seç" → İndirilenler → `ornek-instagram-sahte.zip`.
-4. Beklenen: Platform Instagram, tanınan JSON oranı **%100**, 5 medya (atlandı), 12 sohbet klasörü.
+Beklenen: 18+ onayı, sonra ana ekran. Üstte tek cümle, altında "1 · Hızlı düello", "2 · Telefon ritmi" ve "Sırada" kartları.
 
-### 3. Kendi Instagram verinle dene
+Ayna bir önceki açılışta çöktüyse ana ekranın üstünde "Ayna son açılışta bir hatayla kapandı" kartı çıkar. **O kartın metnini kopyalayıp bana gönder**; kişisel veri içermez.
 
-1. Instagram > Ayarlar > Hesaplar Merkezi > Bilgilerin ve izinlerin > Bilgilerini indir > Bilgilerini indir veya aktar > hesabını seç > Bilgilerinin tamamı > Cihaza indir.
-2. **Biçim: JSON** (HTML değil), tarih aralığı: Tüm zamanlar, medya kalitesi: Düşük. "Dosyaları oluştur"a dokun.
-3. Hazır olduğunda Instagram bildirim ve e-posta gönderir; aynı menüden ZIP'i telefona indir. Birden çok parça gelirse her birini ayrı dene.
-4. Ayna'da "ZIP dosyası seç" ile ZIP'i seç.
+### 3. Bir tur oyna
 
-**Bana yazman gerekenler** (ekran görüntüsü de olur; ekranda kişi adı yok, sohbet adları gizli):
+1. "Tur oyna" → "Başla".
+2. HIZLI yazanlarda ilk aklına geleni seç (seçenekler 0,8 sn sonra kaybolur), RAHAT yazanlarda düşünerek seç.
+3. Tur bitince sonuç ekranı açılır: tepki süren, sol seçme oranın, o alandaki ön izleme sıralaman.
+4. "İlk 5'imi söyle" ile o alanda en sevdiğin 5'i sırayla seç; seçimlerinle karşılaştırması aynı ekranda çıkar.
+5. Aynı alanda 150 düelloya (yaklaşık 4 tur) ulaşınca ön izleme yerine gerçek sonuç kartları gelir.
 
-- Tanınan JSON oranı (%)
-- "Henüz tanınmayan JSON dosyaları" listesi
-- Toplam dosya sayısı ve tarama süresi
+**Bana yazman gerekenler:** açıldı mı; bir tur bitti mi; sonuç ekranında ne gördün; takıldığın ya da garip gelen bir yer.
 
-Ayna bu adımda dosyanın içini açmaz, yalnızca dosya adlarını sayar.
+### 4. Telefon ritmi
 
-### 4. Kullanım geçmişi ölçümü
+"İzin ver" → listede Ayna → kullanım verisi erişimini aç → geri dön. Kart son 24 saatteki kilit açma ve uygulama geçişlerini ve telefonun kaç günlük geçmiş tuttuğunu gösterir. **Bana o gün sayısını yaz**; ritim analizi (V2) buna göre kurulacak.
 
-1. "Telefon kullanım geçmişi" kartında "İzin ver"e dokun, listede Ayna'yı bulup kullanım verisi erişimini aç, geri dön.
-2. "Ölç"e dokun.
+### 5. Gizlilik ve silme
 
-**Bana yazman gerekenler:** "Ayrıntılı olaylar: en eski …" satırı ve Günlük, Haftalık, Aylık, Yıllık satırları.
-
-### 5. Şifreli veritabanı
-
-"Şifreli veritabanı" kartında "Sına"ya dokun. Beklenen: "Çalışıyor: 1000 olay yazıldı, aynen okundu ve silindi … Dosya diskte şifreli."
-
-### 6. İsteğe bağlı: tam silme
-
-"Hepsini sil" → "Sil". Beklenen: "Silindi." Sonra 5. adım yine çalışmalı (yeni anahtarla).
+Ana ekranın altındaki "Gizlilik, veri silme ve sürüm" bağlantısında internet izninin olmadığı, şifreli veritabanı sınaması ve "Hepsini sil" var.
