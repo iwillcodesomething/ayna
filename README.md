@@ -4,7 +4,7 @@
 
 - **İnternet izni yok.** Uygulama veriyi hiçbir yere gönderemez; bu, manifestte ve her derlemede denetlenir.
 - **Dış API yok.** Hesaba giriş yok, kazıma yok, sunucu yok.
-- **Kendi algoritmalarımız.** Bradley–Terry, karıştırma testleri, bootstrap gibi açık yöntemleri kendimiz yazıyoruz (docs/ANALIZ-YONTEMLERI.md).
+- **Kendi algoritmalarımız.** Bütün modüller tek bir olay akışına yazar; telefonda eğitilen tek bir kişisel model (GRU sıra modeli, iki kule, çok görevli) bu akıştan öğrenir. Yöntemler ve ölçülen sonuçlar: docs/ANALIZ-YONTEMLERI.md.
 - **Korumalar.** Sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı ve kişilik teşhisi yok.
 
 ## İndir
@@ -29,7 +29,8 @@ Ayrıntı: [docs/DURUM.md](docs/DURUM.md).
 
 | Belge | İçerik |
 |---|---|
-| [docs/YOL-HARITASI.md](docs/YOL-HARITASI.md) | Sürümler |
+| [ROADMAP.md](ROADMAP.md) | Tek yol haritası, mimari, V0 kapsamı |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Katkı rehberi: gizlilik kuralları, yeni modül eklemek |
 | [docs/ANALIZ-YONTEMLERI.md](docs/ANALIZ-YONTEMLERI.md) | Her modülün girdisi, algoritması, doğrulaması; çapraz doğrulama katmanı |
 | [docs/KARARLAR.md](docs/KARARLAR.md) | Numaralı karar günlüğü |
 | [docs/GIZLILIK.md](docs/GIZLILIK.md) | Güvenlik modeli ve korumalar |
@@ -48,7 +49,7 @@ Android SDK'sı olmayan makinede yalnızca çekirdek: `AYNA_SADECE_CEKIRDEK=1 gr
 
 Yapı:
 
-- `core/` saf Kotlin/JVM analiz çekirdeği: düello öğe seti, planlayıcı, Bradley–Terry, hızlı–rahat analizi, sahte kullanıcı simülasyonu, oturumlar, değişim noktası, korumalar. (Dışa aktarım kodu `zip/` ve `uretec/SahteInstagramUreteci` rafta durur, uygulamada kullanılmaz.)
+- `core/` saf Kotlin/JVM analiz çekirdeği: `modul/` eklenti arayüzü ve kayıtlı modüller, `birlesik/` ortak olay akışı, birleşik model, taban çizgileri, canlı öğrenme ve Fark etmediklerin bulguları, `duello/` Hızlı düello, `uretec/` sahte kişiler, `koruma/` korumalar. (Dışa aktarım kodu `zip/` ve `uretec/SahteInstagramUreteci` rafta durur, uygulamada kullanılmaz.)
 - `app/` Android uygulaması (Kotlin + Jetpack Compose, SQLCipher).
 
 Gerçek kişisel veri **asla** repoya girmez; testlerde yalnızca sahte kullanıcı simülasyonu kullanılır.

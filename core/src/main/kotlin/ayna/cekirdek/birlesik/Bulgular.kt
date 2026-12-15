@@ -65,16 +65,10 @@ object Bulgular {
         val simdiMs: Long = akis.maxOfOrNull { it.zamanMs } ?: 0L,
     )
 
-    fun hesapla(g: Girdi): List<Bulgu> {
-        val liste = ArrayList<Bulgu>()
-        liste += otomatikZincirler(g)
-        liste += saatAliskanliklari(g)
-        liste += soylenenYapilan(g)
-        liste += aceleVeKarar(g)
-        liste += kayma(g)
-        liste += geceErtesiGun(g)
-        return liste.filter { b -> Korumalar.gecerMi(b.metin) && b.kanit.all { Korumalar.gecerMi(it) } }
-    }
+    /** Bütün kayıtlı modüllerin bulguları; korumalardan geçmeyen düşer (K-28, K-29). */
+    fun hesapla(g: Girdi): List<Bulgu> =
+        ayna.cekirdek.modul.Moduller.hepsi.flatMap { it.bulgular(g) }
+            .filter { b -> Korumalar.gecerMi(b.metin) && b.kanit.all { Korumalar.gecerMi(it) } }
 
     /**
      * Puanlara göre sıralar: her türün "bilmiyordum ama doğru" oranı Beta(1+a, 1+b) ortalamasıyla tahmin edilir,

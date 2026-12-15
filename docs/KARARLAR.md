@@ -125,7 +125,7 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 
 ### K-20 Sürüm sırası yeniden düzenlendi
 - **Tarih:** 2026-12-15
-- **Karar:** K-11 ve K-12'den sonra sürümler: V0 Temel, V1 Hızlı düello, V2 Telefon ritmi + Instagram ayrıştırıcı, V3 Kendini tahmin, V4 Galeri hafızası, V5 Serbest yazı, V6 Ses enerjisi, V7 Dışa aktarım analizleri, V8 Çapraz doğrulama ve rapor, V9 Yayın. İlk yol haritasındaki V1–V8 bu düzene taşındı (bkz. YOL-HARITASI).
+- **Karar:** K-11 ve K-12'den sonra sürümler: V0 Temel, V1 Hızlı düello, V2 Telefon ritmi + Instagram ayrıştırıcı, V3 Kendini tahmin, V4 Galeri hafızası, V5 Serbest yazı, V6 Ses enerjisi, V7 Dışa aktarım analizleri, V8 Çapraz doğrulama ve rapor, V9 Yayın. İlk yol haritasındaki V1–V8 bu düzene taşındı (bkz. ROADMAP.md; K-30 ile yeniden düzenlendi).
 - **Neden:** Ekrem'in istediği sıra (M1→M6) korunurken Instagram ayrıştırıcısı ritim modülüyle birlikte geliyor; ikisi aynı ritim analizini kullanıyor ve birbirini çapraz doğruluyor.
 - **Kimin:** Claude.
 
@@ -178,3 +178,15 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 - **Sınır:** Bulgular davranış tarifidir; gizli duygu, kişilik etiketi, tanı, sağlık, din, siyaset, cinsel yönelim, etnik köken iddiası kurulmaz. Acele seçimlerin örtük tercih olarak güvenilirliği sınırlıdır ve bu ekranda yazılır.
 - **Neden:** Ekrem: "günün sonunda bilinçaltını bile biliyor olmalı bu app". Ölçülemeyen bir hedef doğrulanamaz; kişinin kendi puanı, "bunu gerçekten bilmiyor muydu" sorusunun tek dürüst cevabıdır.
 - **Kimin:** Ekrem (yön), Claude (tanım).
+
+### K-29 Modüller eklentidir; ortak şema ortak olay akışıdır
+- **Tarih:** 2026-12-15
+- **Karar:** Her modül `AynaModulu` arayüzünü uygulayan bir eklentidir: anlatımını, izinlerini, ortak akışa yazdığı ve okuduğu olay türlerini ve isteğe bağlı kendi bulgularını bildirir. Modüller kendi modelini kurmaz; ortak çekirdek şema `AkisOlayi` ve tek birleşik modeldir. `ModullerTest` kuralları denetler (her olay türünün tek sahibi, yasak izin yok, anlatımlar korumalardan geçer). Bulgu motoru (`Bulgular.hesapla`) kayıtlı modüllerin bulgularını toplar.
+- **Neden:** Ekrem: altı modülün ortak bir çekirdek veri şeması üzerinde çalışmasını sağlayacak eklenti mimarisi. Yeni bir modül çekirdeği değiştirmeden eklenebilmeli ve birleşik modeli kendiliğinden beslemeli.
+- **Kimin:** Ekrem (yön), Claude (arayüz).
+
+### K-30 Tek yol haritası: ROADMAP.md
+- **Tarih:** 2026-12-15
+- **Karar:** Yol haritası repo kökünde `ROADMAP.md`'dir; `docs/YOL-HARITASI.md` oraya taşındı. Yeni numaralandırma: V0 Temel, V1 Hızlı düello, V2 Çekirdek (eklenti arayüzü + akış + birleşik model + M2 + M3 + Fark etmediklerin), V3 Galeri, V4 Serbest yazı, V5 Ses, V6 Çapraz doğrulama ve rapor, V7 Yayın. K-20'deki sıra geçersiz. Katkı kuralları `CONTRIBUTING.md`'de.
+- **Neden:** Ekrem ROADMAP.md ve açık kaynak katkı rehberi istedi; birden çok numaralandırma kafa karıştırıyordu.
+- **Kimin:** Ekrem (istek), Claude (düzen).
