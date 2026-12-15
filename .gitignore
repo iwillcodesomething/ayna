@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+# Gerçek kişisel veri asla repoya girmez
+*.zip
+!core/src/test/resources/**/*.zip
+gercek-veri/
