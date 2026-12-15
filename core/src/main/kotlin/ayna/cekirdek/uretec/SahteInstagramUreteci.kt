@@ -214,13 +214,13 @@ class SahteInstagramUreteci(private val ayar: Ayar = Ayar()) {
         val bayt = ByteArrayOutputStream()
         ZipOutputStream(bayt).use { zip ->
             for ((yol, icerik) in dosyalar) {
-                zip.putNextEntry(ZipEntry(yol))
+                zip.putNextEntry(sabitKayit(yol))
                 zip.write(JsonYazici.yaz(icerik).toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
             }
             // Medya dosyaları: analizde atlanmaları gerekir. İçerikleri rastgele bayttır.
             repeat(5) { i ->
-                zip.putNextEntry(ZipEntry("media/posts/202501/sahte_gorsel_$i.jpg"))
+                zip.putNextEntry(sabitKayit("media/posts/202501/sahte_gorsel_$i.jpg"))
                 zip.write(ByteArray(512).also { r.nextBytes(it) })
                 zip.closeEntry()
             }
@@ -242,6 +242,9 @@ class SahteInstagramUreteci(private val ayar: Ayar = Ayar()) {
         val beklenen = Beklenen(geceOturum.toList(), toplamOturum.toList(), ayar.degisimHaftasi, hesaplar.toMap().toSortedMap(), kayitSayilari)
         return Sonuc(bayt.toByteArray(), beklenen)
     }
+
+    /** Kayıt zamanı sabit tutulur; aynı tohum bayt bayt aynı ZIP'i üretir. */
+    private fun sabitKayit(yol: String) = ZipEntry(yol).apply { time = 1_735_689_600_000L }
 
     init {
         require(ayar.baslangic.dayOfWeek == DayOfWeek.MONDAY) { "Başlangıç pazartesi olmalı" }
