@@ -153,3 +153,28 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 - **Karar:** Uygulama çökerse hatanın teknik ayrıntısı telefonun içinde, yedeklenmeyen bir dosyaya yazılır ve bir sonraki açılışta ana ekranda gösterilir (kişisel veri yok; internet olmadığı için kendiliğinden hiçbir yere gitmez). CI'da uygulama Android 14 ve 15 emülatöründe soğuk açılır, ilk onay geçilir, bir tur oynanır, sonuç ekranı açılır. Bu testler geçmeden APK yayınlanmaz.
 - **Neden:** Ekrem V0'ın S25+ üzerinde "çalışmadığını" söyledi; V0'da yalnızca veritabanı test ediliyordu, ekranlar hiç açılmamıştı.
 - **Kimin:** Claude.
+
+### K-25 Tek ortak olay akışı ve tek birleşik model
+- **Tarih:** 2026-12-15
+- **Karar:** Bütün modüller (düello, telefon ritmi, galeri, yazı, ses) aynı zaman çizelgesine olay yazar. Tek bir kişisel model (GRU sıra modeli + iki kule puanlama + çok görevli başlıklar + çevrimiçi öğrenme) bu akıştan öğrenir; Kendini tahmin oyunu ve Fark etmediklerin bulguları bu modelden beslenir. Kod bizim; dayandığı yayınlar ANALIZ-YONTEMLERI'nde.
+- **Neden:** Ekrem: "algoritmayı bi kaç basit analiz yapıcı parçadan ibaret yapma. meta veya tiktok ile yarışabilsin". Kopuk analizler birbirinin verisini kullanamaz; tek model bütün kaynakları birlikte okur.
+- **Kimin:** Ekrem (yön), Claude (mimari).
+
+### K-26 Ölçülebilir hedef: güçlü taban çizgilerini geçmek
+- **Tarih:** 2026-12-15
+- **Karar:** Model önce-tahmin-sonra-öğren değerlendirmesiyle, zaman sıralı %70/%30 bölmede ölçülür. Hedefler testle bağlıdır: yapılı sahte kişide sonraki uygulamada ilk 1 isabet en iyi taban çizgisinden (saatli Markov dahil) en az 5 puan yüksek; düelloda log kayıp en iyi taban çizgisinden en fazla 0,015 kötü; süre tahmini tabandan iyi. Yapısız kişide uydurma üstünlük yok (±2–4 puan), rastgele seçen kişide düello doğruluğu şans düzeyinde. Ölçülen: ilk 1 isabet 0,717 ve 0,692 (taban 0,630 ve 0,584).
+- **Neden:** "Yarışabilsin" iddiası ancak ölçülerek savunulabilir; zayıf taban çizgisini geçmek bir şey göstermez.
+- **Kimin:** Claude.
+
+### K-27 Düello başlığı geniş ve derin; bağlam etkisi henüz öğrenilemiyor
+- **Tarih:** 2026-12-15
+- **Karar:** Düello tahmini = Bradley–Terry (geniş) + merkezlenmiş bağlam × öğe başına 4 boyutlu vektör (derin), güçlü ağırlık sönümüyle; bağlam yalnızca "bugün" belleği ve sıradaki an. Böylece model düelloda Bradley–Terry'yi bozmaz.
+- **Neden:** Sahte kişiye eklenen "yorgun günlerde acele seçim" etkisi, günde tek turla 84–200 günde öğrenilemedi (gizli durumu bilen model bile yalnızca ~0,02 log kayıp kazanıyor). Daha serbest denemeler aşırı öğrenip taban çizgisinin altına düştü. Dürüst sonuç: düelloda model şimdilik Bradley–Terry kadar iyi; uygulama ve zaman tahmininde belirgin olarak daha iyi.
+- **Kimin:** Claude.
+
+### K-28 "Bilinçaltı" = söylemediğin davranış düzenleri; kalite ölçüsü "bilmiyordum ama doğru"
+- **Tarih:** 2026-12-15
+- **Karar:** "Bilinçaltını bile bilsin" hedefi şöyle ölçülür: söylenen ile yapılan arasındaki fark, otomatik davranış (zincirler, saat alışkanlıkları, acele–karar farkı, ileride modelin önceden bildiği davranışlar), fark edilmeyen kayma, gece ve ertesi gün bağı. "Fark etmediklerin" ekranında her bulgu kanıtıyla gelir ve kişi "bilmiyordum ama doğru / biliyordum / yanlış" diye puanlar. Asıl kalite ölçüsü "bilmiyordum ama doğru" payıdır; puanlar bulgu türlerinin sırasını belirler, "biliyordum" ve "yanlış" denenler tekrar gösterilmez.
+- **Sınır:** Bulgular davranış tarifidir; gizli duygu, kişilik etiketi, tanı, sağlık, din, siyaset, cinsel yönelim, etnik köken iddiası kurulmaz. Acele seçimlerin örtük tercih olarak güvenilirliği sınırlıdır ve bu ekranda yazılır.
+- **Neden:** Ekrem: "günün sonunda bilinçaltını bile biliyor olmalı bu app". Ölçülemeyen bir hedef doğrulanamaz; kişinin kendi puanı, "bunu gerçekten bilmiyor muydu" sorusunun tek dürüst cevabıdır.
+- **Kimin:** Ekrem (yön), Claude (tanım).

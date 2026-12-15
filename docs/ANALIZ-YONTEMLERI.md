@@ -1,6 +1,6 @@
 # Analiz yöntemleri
 
-> **Yön (K-22):** Ayna'nın çekirdeği sosyal medyadan bağımsızdır: uygulama içi modüller M1–M6 ve çapraz doğrulama katmanı. Aşağıdaki "Dışa aktarım modülleri" (D1–D7) rafa kaldırıldı; uygulamada yoktur, Ekrem isterse yalnızca isteğe bağlı ek olarak dönebilir.
+> **Yön (K-22, K-25):** Ayna'nın çekirdeği sosyal medyadan bağımsızdır: uygulama içi modüller M1–M6 tek bir ortak olay akışına yazar, tek bir birleşik model bu akıştan öğrenir, çapraz doğrulama katmanı bulguları denetler. Aşağıdaki "Dışa aktarım modülleri" (D1–D7) rafa kaldırıldı; uygulamada yoktur, Ekrem isterse yalnızca isteğe bağlı ek olarak dönebilir.
 
 Bu belge Ayna'nın **nasıl** analiz yaptığını tek yerde tutar. Bir modül yazılmadan önce buradaki bölümü okunur, yazıldıktan sonra gerçekte ne yapıldığı buraya işlenir. Belge ile kod ayrışırsa belge düzeltilir ve fark `docs/KARARLAR.md`'ye yazılır.
 
@@ -9,14 +9,16 @@ Temel ilke (K-11): Ayna platformların bize verdiği etiketleri göstermez, **ke
 ## İçindekiler
 
 1. [Ortak kurallar](#ortak-kurallar)
-2. [Uygulama içi modüller](#uygulama-içi-modüller)
+2. [Birleşik model](#birleşik-model)
+3. [Fark etmediklerin](#fark-etmediklerin)
+4. [Uygulama içi modüller](#uygulama-içi-modüller)
    - [M1 Hızlı düello](#m1-hızlı-düello)
    - [M2 Telefon ritmi](#m2-telefon-ritmi)
    - [M3 Kendini tahmin oyunu](#m3-kendini-tahmin-oyunu)
    - [M4 Galeri hafızası](#m4-galeri-hafızası)
    - [M5 Bir dakikalık serbest yazı](#m5-bir-dakikalık-serbest-yazı)
    - [M6 Ses enerjisi](#m6-ses-enerjisi)
-3. [Dışa aktarım modülleri](#dışa-aktarım-modülleri)
+5. [Dışa aktarım modülleri](#dışa-aktarım-modülleri)
    - [D1 Ritim ve döngüler](#d1-ritim-ve-döngüler)
    - [D2 Hesap gömmesi ve ilgi kümeleri](#d2-hesap-gömmesi-ve-ilgi-kümeleri)
    - [D3 Etkileşim ağırlıkları](#d3-etkileşim-ağırlıkları)
@@ -24,9 +26,9 @@ Temel ilke (K-11): Ayna platformların bize verdiği etiketleri göstermez, **ke
    - [D5 Sosyal çevre](#d5-sosyal-çevre)
    - [D6 Yazı tonu](#d6-yazı-tonu)
    - [D7 Platformun etiketleri (yan karşılaştırma)](#d7-platformun-etiketleri-yan-karşılaştırma)
-4. [Çapraz doğrulama katmanı](#çapraz-doğrulama-katmanı)
-5. [Modeller ve boyut bütçesi](#modeller-ve-boyut-bütçesi)
-6. [Yararlanılan yayımlanmış sistemler](#yararlanılan-yayımlanmış-sistemler)
+6. [Çapraz doğrulama katmanı](#çapraz-doğrulama-katmanı)
+7. [Modeller ve boyut bütçesi](#modeller-ve-boyut-bütçesi)
+8. [Yararlanılan yayımlanmış sistemler](#yararlanılan-yayımlanmış-sistemler)
 
 ---
 
@@ -55,6 +57,97 @@ Her modül bu kurallara uyar. Kural testle denetlenmiyorsa yazılmış sayılmaz
 | Zayıf | Diğer her durum | Gösterilmez, "daha fazla veri gerekiyor" listesine girer |
 
 **Karıştırma testi** her zaman serisi bulgusunda zorunludur. V0'da sahte veriyle görüldü ki seriyi ikiye bölen en iyi nokta, örüntü yokken bile uçlarda büyük bir fark gösterebiliyor; bu yüzden ham farka değil, karıştırılmış serilere göre p-değerine bakılır (`DegisimNoktasi.karistirmaP`, K-19).
+
+---
+
+## Birleşik model
+
+> **Yön (K-25):** Ayna birbirinden kopuk birkaç basit analizden oluşmaz. Bütün modüller tek bir zaman çizelgesine (ortak olay akışı) yazar; tek bir kişisel model bu akıştan öğrenir ve bütün tahminleri ve "Fark etmediklerin" bulgularını o üretir. Modüller bu modelin duyu organlarıdır.
+
+### Ortak olay akışı
+
+Her olay `AkisOlayi(zaman, tür, öğe, karşı öğe, hızlı mı, sayı)` biçimindedir (`core/.../birlesik/AkisOlayi.kt`). Türler: kilit açma, ekran kapanması, uygulama açılışı (M2), düello seçimi (M1; kazanan ve kaybeden), fotoğraf konusu (M4), yazı konusu (M5), ses enerjisi (M6). Yeni bir modül yalnızca yeni bir olay türü ekler; modelin yapısı değişmez.
+
+### Mimari
+
+Platformların öneri sistemlerindeki yayımlanmış fikirler tek kişilik, cihaz üstü bir modele uyarlandı. Kod bizim; her parçanın dayandığı yayın yanında.
+
+| Parça | Ne yapar | Dayandığı yayın |
+|---|---|---|
+| Öğe gömmeleri | Her uygulama, düello seçeneği, fotoğraf ve yazı konusu 24 boyutlu bir vektör. Sözlük büyüyebilir; seyrek öğeler "nadir" kovasında toplanır | Monolith (Liu ve ark. 2022), çakışmasız gömme tablosu |
+| Sıra modeli | GRU, olay dizisini okuyup 48 boyutlu bir "şu anki durum" vektörü taşır. Girdi: öğe + tür + saat ve gün (sin/cos) + önceki olaydan geçen süre + hızlı mod + sayı | GRU (Cho ve ark. 2014), GRU4Rec (Hidasi ve ark. 2016) |
+| Uzun bellek | İki ayrı özet: düello dışı olayların üstel ortalaması (uzun dönem alışkanlık) ve "bugün" ortalaması (yerel 04:00'ten beri) | MIMN (Pi ve ark. 2019), SIM (Pi ve ark. 2020) |
+| İki kule puanlama | Kullanıcı kulesi = durum + bellekler + sıradaki an; öğe kulesi = öğe gömmesi. Puan, ikisinin iç çarpımı + öğe yanlılığı | YouTube (Covington ve ark. 2016), iki kule (Yi ve ark. 2019) |
+| Çok görevli başlıklar | Aynı temsilden dört tahmin: sonraki uygulama, sonraki düello seçimi, sonraki olaya kalan süre, enerji | Çok görevli öğrenme (Caruana 1997); Instagram Explore ağırlıklı çok görev (Meta 2023) |
+| Düello başlığı (geniş ve derin) | Geniş kısım: Bradley–Terry puanları (her 40 seçimde yeniden). Derin kısım: o anki bağlamın öğe başına küçük bir vektörle çarpımı; güçlü ağırlık sönümüyle | Wide & Deep (Cheng ve ark. 2016), çarpanlama makinesi (Rendle 2010), AdamW (Loshchilov ve Hutter 2019) |
+| Çevrimiçi öğrenme | Her olay önce tahmin edilir, sonra öğrenilir. 32 olaylık pencerede kesik geri yayılım, Adam (yalnızca dokunulan satırlar), gradyan kırpma 5 | Monolith; Adam (Kingma ve Ba 2015) |
+| Kayıt | Model durumu tek bir ikili blob olarak şifreli veritabanına yazılır; uygulama her açıldığında kaldığı yerden devam eder | — |
+
+Telefonda maliyet: 22 bin olaylık bir geçmişte 6 tur eğitim masaüstü JVM'de yaklaşık 3–4 saniye sürer; günlük güncelleme birkaç yüz olaydır ve anlık biter. Model dosyası birkaç yüz KB'dir.
+
+### Nasıl ölçülüyor
+
+Önce tahmin et, sonra öğren (prequential) değerlendirme, zaman sırasıyla: ilk %70 eğitim, son %30 sınama. Sınamada da model her olayı görmeden önce tahmin eder, sonra öğrenir; taban çizgileri de aynı şekilde güncellenir. Ölçüler: sonraki uygulamada ilk 1 isabet, ilk 3 isabet, ortalama 1/sıra; düelloda doğruluk ve log kayıp; süre tahmininde log saniye ortalama mutlak hata.
+
+Taban çizgileri (güçlü olanlar seçildi, saman adam değil): son kullanılan, sıklık, **saatli Markov** (önceki olay × 4 saatlik dilim, geri çekilmeli); düelloda kazanma oranı, Bradley–Terry, modları ayrı Bradley–Terry; sürede tür × saat ortancası.
+
+Sahte veri `SahteHayat`: 20 uygulama, 9 rutin (sabah, iş, kaçış döngüsü, akşam vb.), gizli "yorgun gün" durumu (geç geceden sonra olasılığı artar; uyanış gecikir, kaçış döngüsü uzar, acele seçimlerde rahatlatıcı seçenekler öne çıkar), haftalar boyunca kayan düello tercihleri, günlerin %60'ında akşam 40 seçimlik bir tur. Hiçbir gerçek kişiden veri yoktur.
+
+### Ölçülen sonuçlar (84 gün, `BirlesikModelTest`)
+
+| Sahte kişi | Sonraki uygulama ilk 1: model / en iyi taban | İlk 3 | Düello log kayıp: model / en iyi taban | Süre hatası: model / taban |
+|---|---|---|---|---|
+| Yapılı, tohum 3 | **0,717** / 0,630 (saatli Markov) | 0,834 / 0,810 | 0,523 / 0,522 (Bradley–Terry) | 0,579 / 0,617 |
+| Yapılı, tohum 11 | **0,692** / 0,584 | 0,805 / 0,786 | 0,537 / 0,527 (kazanma oranı) | 0,573 / 0,609 |
+| Yapısız (zincir yok) | 0,175 / 0,175 | 0,337 / 0,323 | 0,517 / 0,515 | 0,548 / 0,572 |
+| Rastgele seçen | 0,685 / 0,589 | 0,800 / 0,791 | doğruluk 0,507 (şans) | 0,567 / 0,591 |
+
+Hedefler (K-26) ve testleri: yapılı kişide sonraki uygulamada ilk 1 isabet en iyi taban çizgisinden **en az 5 puan** yüksek; düelloda log kayıp en iyi taban çizgisinden en fazla 0,015 kötü; süre hatası tabandan düşük. Yapısız kişide model ±2–4 puan içinde kalmalı (uydurma üstünlük yok); rastgele seçen kişide düello doğruluğu %42–58 arasında kalmalı. Kayıt/yükleme sonrası tahminler birebir aynı olmalı.
+
+### Dürüst sınırlar
+
+- **Platformlarla nerede yarışır, nerede yarışamaz.** Meta ve TikTok milyonlarca kişiden birlikte öğrenir: senin hiç görmediğin bir videoyu sana benzeyenlerin davranışından tahmin edebilirler. Tek kişilik, internetsiz bir model bunu yapamaz ve Ayna bunu iddia etmez. Ayna'nın üstünlüğü başka yerde: hiçbir platformun tek başına görmediği verileri (telefonun tamamındaki geçişler, düello seçimleri, tepki süreleri, söylediklerin, galeri, yazı, ses) **tek modelde** birleştirir ve bunların hepsi telefonda kalır.
+- **Düello seçiminde model şimdilik Bradley–Terry kadar iyi, daha iyi değil.** Sahte kişiye "yorgun günlerde acele seçimlerde şunları seçer" etkisi bilerek eklendi. Akışta bu durumun izi var (yorgun günlerde düellodan önceki kaçış payı %50, normal günlerde %22), ama günde tek turla bu etkinin öğrenilmesi 84–200 günde mümkün olmadı; gizli durumu tam bilen bir model bile log kayıpta yalnızca ~0,02 kazanıyor. Model bu yüzden düelloda Bradley–Terry'yi bozmayacak şekilde kuruldu (K-27). Veri biriktikçe derin kısım kendiliğinden devreye girer.
+- **Rakamlar sahte kişilerden.** Gerçek kişide sayılar farklı olacaktır; uygulama aynı ölçümü telefonda canlı yapar ve "Kendini tahmin" ekranında gösterir (model ve saatli Markov yan yana).
+
+---
+
+## Fark etmediklerin
+
+> **Yön (K-28):** "Bilinçaltını bile bilsin" hedefi ölçülebilir hale getirildi: Ayna'nın aradığı şey, **senin davranışında olup senin söylemediğin, büyük olasılıkla fark etmediğin düzenlerdir.** Gizli duygu, kişilik, tanı ya da hassas özellik iddiası değildir.
+
+### Neyi arıyor
+
+| Bulgu türü | Ne demek | Nasıl hesaplanıyor | Örnek cümle |
+|---|---|---|---|
+| Otomatik zincir | Bir şeyi yaptıktan sonra neredeyse her seferinde aynı şeyi yapıyorsun | Oturum içinde 1 ve 2 adımlık bağlam → sonraki uygulama. Destek ≥ 20 (2 adımda ≥ 15), Wilson %95 alt sınırı ≥ 0,55 (2 adımda ≥ 0,6). 2 adımlık zincir yalnızca 1 adımın açıklamadığı durumda (fark ≥ 20 puan) | "'Kısa video' açtıktan sonra neredeyse her seferinde 'sosyal' geliyor. (1658 kezden 1518)" |
+| Saat alışkanlığı | Bir uygulama belli bir saate bağlanmış | Uygulamanın en yoğun 3 saatlik penceresi; pay ≥ %30 ve Wilson alt sınırı, telefonun o saatlerdeki genel payının ≥ 1,8 katı | "'Hava' çoğunlukla 07:00–10:00 arasında açılıyor (açılışlarının %40 kadarı)." |
+| Söylediğin ve yaptığın | Söylediğin ilk 5 ile seçimlerin ayrışıyor | Beyan edilen ilk 5'in Bradley–Terry sırasındaki yeri; ilk 3'te söyleyip seçimlerde 12. sıradan aşağıda olanlar; seçimlerde ilk 3'te olup ilk 5'te hiç söylenmeyenler. En az 150 seçim | "Yemek konusunda 'Suşi' için 1. sıradaki favorim dedin; seçimlerinde 14. sırada." |
+| Acele ve karar | Acele ettiğinde başka, düşündüğünde başka seçiyorsun | M1'in öğe başına hızlı–rahat farkı, karıştırma sınaması ve BH düzeltmesiyle. Örtük ölçümlerin (Greenwald ve ark. 1998) tek tek güvenilirliği düşüktür; bu yüzden yalnızca turlar boyunca tekrar eden düzen gösterilir ve bu açıkça yazılır | "'Pizza' seçeneğini acele ettiğinde daha çok, düşündüğünde daha az seçiyorsun." |
+| Fark etmediğin değişim | Haftalar içinde yavaşça değişen kullanım | Son 14 gün ile önceki 14 günün uygulama payları; iki oran z sınaması, BH %5, fark ≥ 3 puan | "Son 14 günde 'podcast' kullanımın arttı (payı: önce %3, şimdi %13)." |
+| Gece ve ertesi gün | Gece geç kullanımın ertesi güne izi | 01:00–04:00 arası kilit açılan geceler ile diğerleri; ertesi gün ilk açılış saati, hafta içi ve hafta sonu ayrı ortancalardan sapma olarak; gün türü içinde karıştırma sınaması (1999 kez), p ≤ 0,05 ve fark ≥ 15 dakika; her grupta en az 5 gece | "Gece 01:00'den sonra telefonu kullandığın günlerin ertesinde telefonu ilk açışın ortalama 30 dakika daha geç." |
+
+Sonraki adımda birleşik modelden iki tür daha gelir: **otomatik pilot** (modelin ≥ %80 güvenle önceden bildiği ve tuttuğu davranışların payı, kalibrasyon koşuluyla) ve **beklenmedik anlar** (modelin güvenle yanıldığı durumlar). Galeri, yazı ve ses modülleri geldikçe kayma ve zincir bulguları bu kaynaklarda da aranır.
+
+### Puanlama ve kalite ölçüsü
+
+Her bulgu kanıt satırları ve güven düzeyiyle gelir. Altında üç düğme vardır: **Bilmiyordum ama doğru**, **Biliyordum**, **Yanlış**.
+
+- Uygulamanın asıl kalite ölçüsü: puanlanan bulgular içinde **"bilmiyordum ama doğru" payı**. Ana ekranda ve `docs/DEGERLENDIRME.md`'de takip edilir.
+- "Biliyordum" ve "Yanlış" denen bulgu bir daha gösterilmez. Puanlar bulgu türü başına Beta(1 + bilmiyordum ama doğru, 1 + diğerleri) ortalamasına çevrilir; sıralama = tür puanı × bulgunun güveni. Böylece sana yeni bir şey söyleyen bulgu türleri öne çıkar.
+- Bulgu kimliği içerikten türetilir (SHA-256), yeniden hesaplamada puan kaybolmaz.
+
+### Korumalar
+
+Bulgular davranış tarifidir: ne zaman, ne kadar, neyin ardından. "Şunu hissediyorsun", "şöyle birisin", "şu hastalık" gibi cümleler kurulmaz. Her metin ve kanıt satırı `Korumalar.gecerMi`'den geçer; geçmeyen bulgu düşer. Kişilik etiketi, tanı, sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı yoktur.
+
+### Doğrulama (`BulgularTest`)
+
+- Yapılı sahte kişide bulunan her zincir, ona ekilmiş bir rutinin ardışık iki adımıdır (uydurma zincir 0).
+- Yapısız sahte kişide (3 tohum) zincir bulgusu 0.
+- Sahte veriye son 14 günde eklenen kullanım artışı bulunur; eklenmemiş hâlinde o uygulama için kayma bulgusu yok.
+- Geç gece → ertesi gün gecikmesi ekilmiş kişide bulunur (p ≈ 0,004), yapısız kişide bulunmaz.
+- Tahmin kilidi: özet doğrulanır, başka tahminle tutmaz.
 
 ---
 
@@ -128,7 +221,7 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 **Algoritma:**
 
-1. **Tahmin modeli:** Bradley–Terry olasılığı (M1'in θ'ları) + bağlam özellikleri (saat, mod, son 3 seçim, sol/sağ) ile çevrimiçi lojistik regresyon (FTRL-Proximal, McMahan ve ark. 2013). Her seçimden sonra tek adımda güncellenir.
+1. **Tahmin modeli:** Birleşik model (K-25). Düelloda geniş kısım Bradley–Terry, derin kısım o anki bağlam; sonraki uygulamada GRU + iki kule. Her olaydan sonra çevrimiçi güncellenir. Ekranda modelin canlı isabeti, aynı anda güncellenen saatli Markov ile yan yana gösterilir. (İlk plandaki FTRL lojistik regresyon yerine geçti.)
 2. **Otomatik pilot ölçüsü:** Modelin güvenle (p ≥ 0,8) doğru tahmin ettiği seçimlerin oranı. Kalibrasyon eğrisi (güvenilirlik diyagramı) ve Brier skoru tutulur; model kalibre değilse (beklenen kalibrasyon hatası > 0,1) kart gösterilmez.
 3. **Gerçek karar:** Modelin güvenle yanıldığı seçimler (p ≥ 0,8 ama tersi seçildi). Bunlar alan ve bağlama göre gruplanır.
 
@@ -310,7 +403,7 @@ Boyutlar ortak bir sözlükten gelir: `gece_kullanimi`, `ilgi:<küme>`, `tempo`,
 
 ### Kullanıcı geri bildirimi
 
-Her kartta "doğru / kısmen / yanlış / bunu bilmiyordum" düğmeleri. "Yanlış" işaretlenen boyutlarda eşik bir düzey yükselir (Orta → Güçlü gerekir). Bu ayar cihazda kalır.
+Her kartta "bilmiyordum ama doğru / biliyordum / yanlış" düğmeleri (K-28; ayrıntı [Fark etmediklerin](#fark-etmediklerin)). "Yanlış" işaretlenen boyutlarda eşik bir düzey yükselir (Orta → Güçlü gerekir). Bu ayar cihazda kalır.
 
 ### Test
 
@@ -324,7 +417,7 @@ APK telefona doğrudan kurulur; internet olmadığı için model sonradan indiri
 
 | Modül | Model | Lisans | Boyut (hedef) | Yedek seçenek |
 |---|---|---|---|---|
-| M1, M2, M3, M6, D1, D3, D5 | Model yok; istatistik ve bizim algoritmalarımız | — | 0 | — |
+| M1, M2, M3, M6, D1, D3, D5 | Hazır model yok; birleşik model telefonda sıfırdan eğitilir (bizim kodumuz) | — | 0 (kayıt birkaç yüz KB) | — |
 | M4 | Görüntü gömme: SigLIP küçük (görüntü + metin kulesi), 8 bit | Apache-2.0 (V4 başında model kartından doğrulanır) | ≤ 100 MB | MobileNetV3 özellik çıkarıcı (Apache-2.0, ~5 MB) + yalnızca kümeleme; konu adları kullanıcıya örnek fotoğraflarla sorulur |
 | M5, D2 adlandırma, D6 | multilingual-e5-small, 8 bit, Türkçe ve İngilizce dışındaki sözlük girdileri kırpılmış | MIT | ≤ 40 MB (kırpılmamış hâli ~120 MB) | Sözlük kırpma başarısızsa paraphrase-multilingual-MiniLM (Apache-2.0) ya da yalnızca istatistiksel anahtar kelime |
 | D2 hesap gömmesi | Bizim word2vec'imiz, cihazda eğitilir | — | 0 | — |
@@ -343,8 +436,14 @@ Bunlardan tasarım fikri alınır; kod kopyalanmaz. Açık lisanslı kod incelen
 | TwHIN, El-Kishky ve ark., KDD 2022 | Heterojen etkileşim grafından gömme; D2'de hesap–oturum yapısı |
 | Meta DLRM, Naumov ve ark. 2019 (MIT lisanslı açık kod) | Seyrek özellik gömmeleri + etkileşim; D3'te sinyal ağırlıklandırma fikri |
 | Meta Engineering, "Scaling the Instagram Explore recommendations system", 2023 | Çok görevli olasılıkların ağırlıklı toplamı; D3 |
-| ByteDance Monolith, Liu ve ark. 2022 | Çevrimiçi güncellenen gömmeler; M3'ün çevrimiçi öğrenmesi |
-| YouTube, Covington ve ark., RecSys 2016; Yi ve ark., RecSys 2019 (iki kule) | Kullanıcı ve içerik vektörlerinin ayrılması; D2 |
+| ByteDance Monolith, Liu ve ark. 2022 | Çevrimiçi güncellenen, büyüyebilen gömme tablosu; birleşik modelin öğrenme döngüsü |
+| Cho ve ark. 2014 (GRU); Hidasi ve ark., ICLR 2016 (GRU4Rec) | Birleşik modelin sıra kısmı |
+| Pi ve ark., KDD 2019 (MIMN); Pi ve ark., CIKM 2020 (SIM) | Uzun dönem davranış belleğinin kısa dönemden ayrı tutulması |
+| Cheng ve ark., 2016 (Wide & Deep); Rendle, ICDM 2010 (FM) | Düello başlığı: Bradley–Terry geniş kısım, bağlam × öğe derin kısım |
+| Caruana, 1997 (çok görevli öğrenme) | Tek temsilden dört tahmin |
+| Greenwald, McGhee, Schwartz, 1998 (IAT) ve sonraki güvenilirlik eleştirileri | Acele seçimlerin örtük tercih olarak okunması ve sınırları |
+| Wilson, 1927 | Zincir ve saat bulgularında oranın alt sınırı |
+| YouTube, Covington ve ark., RecSys 2016; Yi ve ark., RecSys 2019 (iki kule) | Kullanıcı ve öğe kulelerinin ayrılması; birleşik modelin puanlaması |
 | Hu, Koren, Volinsky, ICDM 2008 | Örtük geri bildirim güven ağırlığı; D3 |
 | Mikolov ve ark. 2013; Barkan ve Koenigstein 2016 (item2vec) | D2 hesap gömmesi |
 | Bradley ve Terry 1952; Hunter 2004 (MM algoritması) | M1 |

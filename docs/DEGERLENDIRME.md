@@ -7,7 +7,7 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 1. **Sahte kullanıcılar:** `SahteDuelloKullanicisi` gibi simülasyonlar bilinen gizli değerlerle oynar; analiz bunları bulmalı, eklenmemiş örüntü bulmamalı. (V0'daki `SahteInstagramUreteci` rafta, K-22.)
 2. **Karıştırma testi:** Zaman damgaları ya da seri karıştırılır; gerçek örüntü kaybolmalı.
 3. **Geçmişte tutulan dönem:** Son 2 ay görülmeden profil çıkarılır, son 2 ayı ne kadar öngördüğü ölçülür.
-4. **Kendi beyanın:** Kartlardaki "doğru / kısmen / yanlış / bilmiyordum" düğmeleri (cihazda kalır).
+4. **Kendi beyanın:** "Fark etmediklerin" ekranındaki "bilmiyordum ama doğru / biliyordum / yanlış" düğmeleri (cihazda kalır, K-28).
 
 ## Hedefler ve ölçülen değerler
 
@@ -22,12 +22,18 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 | Hızlı–rahat farkı (M1) | 3/30 öğede +2 logit, 600 düello, 10 deneme | %90 bulunmalı | V1 | **Tutmadı:** 2–3/10. Kartlar 600 düellodan sonra ve temkinli dille (K-21) |
 | Sahte fark (M1) | Fark eklenmemiş, 600 düello, 10 deneme | ≤ %5 | V1 | 0–1/10 genel; öğe düzeyinde 0–2/300 |
 | Açılış (uygulama) | Emülatörde soğuk açılış, onay, tur, sonuç ekranı | Geçmeli | V1 | Android 14 ve 15 (CI) |
-| Döngü bulma (M2) | Eklenen döngülerden bulunan | ≥ %90 | V2 | — |
-| Otomatik pilot (M3) | Rastgele kullanıcıda başarı | Şans düzeyi | V3 | — |
+| Sonraki uygulama (birleşik model) | İlk 1 isabet, en iyi taban çizgisine (saatli Markov) fark, 84 günlük yapılı sahte kişi | ≥ +5 puan | V2 | **+8,7 ve +10,8 puan** (0,717 / 0,630; 0,692 / 0,584) |
+| Uydurma üstünlük (birleşik model) | Yapısız sahte kişide ilk 1 fark | −2 … +4 puan | V2 | 0,0 puan |
+| Düello (birleşik model) | Log kayıp, en iyi taban çizgisine fark | ≤ +0,015 | V2 | +0,001 ve +0,010 (Bradley–Terry ile başa baş, K-27) |
+| Süre tahmini (birleşik model) | Sonraki olaya log saniye hata, tür × saat ortancasına karşı | Daha düşük | V2 | 0,579 / 0,617; 0,573 / 0,609 |
+| Zincir bulma (Fark etmediklerin) | Bulunan zincirlerin ekilmiş rutin adımı olması | %100 | V2 | %100 (6/6); yapısız kişide 0 zincir |
+| Kayma ve gece bulguları | Ekilen değişim bulunur, ekilmeyen bulunmaz | Geçmeli | V2 | Geçti (gece p ≈ 0,004) |
+| Döngü bulma (M2) | Eklenen döngülerden bulunan | ≥ %90 | V2 | Zincir bulgularıyla karşılandı |
+| Otomatik pilot (M3) | Rastgele seçen kişide düello başarısı | Şans düzeyi | V2 | 0,507 |
 | Konu doğruluğu (M4) | Etiketli sahte set | ≥ %80 | V4 | — |
 | Tema bulma (M5) | Sahte günlük metinler | ≥ %80 | V5 | — |
 | F0 hatası (M6) | Sentetik ses | ≤ 3 Hz | V6 | — |
 | Çapraz katman | Rastgele 50 boyutta Güçlü kart | ≤ %5 | V7 | — |
 | Kullanıcı onayı | "Doğru" ya da "kısmen" oranı | ≥ %70 | V7 | — |
-| Yeni bilgi | "Bunu bilmiyordum" oranı | ≥ %30 | V7 | — |
+| Yeni bilgi (asıl kalite ölçüsü) | "Bilmiyordum ama doğru" payı | ≥ %30 | V2 sonrası, gerçek kullanımda | — |
 | Hız | Düello sonuç ekranının S25+'ta hesaplanması (600 düello) | ≤ 5 saniye | V1 | Gerçek telefonda ölçülecek |
