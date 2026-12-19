@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      surum:
+        description: "Adlı sürüm (örnek 1.0.0). Boşsa otomatik derleme numarası."
+        required: false
+        default: ""
 
 concurrency:
   group: derle-${{ github.ref }}
@@ -20,7 +25,7 @@ jobs:
     timeout-minutes: 40
     env:
       AYNA_SURUM_KODU: ${{ github.run_number }}
-      AYNA_SURUM_ADI: 0.1.${{ github.run_number }}-v1
+      AYNA_SURUM_ADI: ${{ inputs.surum != '' && inputs.surum || format('0.1.{0}-v2', github.run_number) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -119,7 +124,24 @@ jobs:
         with:
           name: ayna-dagitim
           path: dagitim
+      - uses: actions/checkout@v5
+        if: ${{ inputs.surum != '' }}
+        with:
+          sparse-checkout: docs
+      - name: Adlı sürüm (ön sürüm değil)
+        if: ${{ inputs.surum != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ayna-v${{ inputs.surum }}
+          target_commitish: ${{ github.sha }}
+          name: Ayna ${{ inputs.surum }}
+          prerelease: false
+          make_latest: "true"
+          body_path: docs/SURUM-NOTLARI.md
+          files: |
+            dagitim/ayna.apk
       - uses: softprops/action-gh-release@v2
+        if: ${{ inputs.surum == '' }}
         with:
           tag_name: ayna-v0.1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
