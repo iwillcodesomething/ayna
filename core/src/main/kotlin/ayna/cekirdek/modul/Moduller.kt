@@ -82,7 +82,8 @@ object Moduller {
         override val izinler = emptyList<Izin>()
         override val uretir = setOf(AkisTuru.YAZI)
         override val enAzVeri = "14 yazı"
-        override val durum = Durum.SIRADA
+        override val durum = Durum.HAZIR
+        override fun bulgular(g: Bulgular.Girdi) = ayna.cekirdek.yazi.YaziBulgulari.hesapla(g)
     }
 
     val sesEnerjisi = object : AynaModulu {

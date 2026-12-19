@@ -35,7 +35,7 @@ class SahteHayat(
     private val rahatlaticiSayisi: Int = 8,
     /** Her akşam bir ses ölçümü (M6): kişisel z, yorgun günlerde ortalaması düşük. */
     private val sesOlcumu: Boolean = false,
-    /** Her akşam bir serbest yazı (M5): konular ve yazma temposu; "muzik" konusu dönem boyunca artar. */
+    /** Her akşam bir serbest yazı (M5): konular ve yazma temposu; "muzik" konusu dönemin son çeyreğinde belirgin artar. */
     private val yaziOlcumu: Boolean = false,
 ) {
     val uygulamalar = listOf(
@@ -125,7 +125,7 @@ class SahteHayat(
             if (yaziOlcumu && r.nextDouble() < 0.8) {
                 val tempo = (gauss() - if (yorgun && !yapisiz) 1.5 else 0.0).coerceIn(-5.0, 5.0)
                 val ilerleme = g.toDouble() / gun
-                val konular = YAZI_KONULARI.associateWith { k -> if (k == "muzik" && !yapisiz) 0.3 + 2.5 * ilerleme else 1.0 }
+                val konular = YAZI_KONULARI.associateWith { k -> if (k == "muzik" && !yapisiz) (if (ilerleme > 0.75) 5.0 else 0.4) else 1.0 }
                 val secilen = HashSet<String>()
                 repeat(1 + r.nextInt(2)) {
                     var x = r.nextDouble() * konular.values.sum()
