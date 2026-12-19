@@ -64,7 +64,7 @@ class ModulAkisTest {
     fun ortakAkistanBulguCikarVePuanlanir() {
         // Sahte 4 haftalık kullanım geçmişi ortak akışa yazılır (düellolar hariç; onlar kendi tablosunda).
         val sahte = SahteHayat(tohum = 3, gun = 28).uret().filter { it.tur != AkisTuru.DUELLO }
-        SifreliVeritabani.ac(ctx).use { db -> if (db.akisSayisi() == 0L) db.akisEkle(sahte) }
+        SifreliVeritabani.ac(ctx).use { db -> if (db.akisSayisi(AkisTuru.UYGULAMA) == 0L) db.akisEkle(sahte) }
         onayiGec()
         kural.onNodeWithTag("fark_ac").performScrollTo().performClick()
         bekleMetin("Bu ekran ne?")
