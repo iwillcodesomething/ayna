@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 @Composable
 fun ModulEkrani(modifier: Modifier, kimlik: String, geri: () -> Unit) {
     when (kimlik) {
+        "M5" -> Sayfa(modifier) { YaziEkrani(geri) }
+        "M6" -> Sayfa(modifier) { SesEkrani(geri) }
         else -> Sayfa(modifier) { GeriSatiri(geri) }
     }
 }

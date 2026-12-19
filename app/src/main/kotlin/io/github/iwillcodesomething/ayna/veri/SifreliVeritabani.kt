@@ -79,6 +79,8 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
             db.execSQL("CREATE TABLE IF NOT EXISTS blob (ad TEXT NOT NULL, parca INTEGER NOT NULL, veri BLOB NOT NULL, PRIMARY KEY(ad, parca))")
             // Fark etmediklerin puanları (K-28).
             db.execSQL("CREATE TABLE IF NOT EXISTS bulgu_puan (kimlik TEXT PRIMARY KEY, puan TEXT NOT NULL, zaman_ms INTEGER NOT NULL)")
+            // Ölçümlerin ham sayıları (ses enerjisi dB, yazma temposu…). Ses, metin ve görüntü burada yoktur; yalnızca sayılar.
+            db.execSQL("CREATE TABLE IF NOT EXISTS olcum (id INTEGER PRIMARY KEY, zaman_ms INTEGER NOT NULL, tur TEXT NOT NULL, ad TEXT NOT NULL, deger REAL NOT NULL)")
             // Kendini tahmin oyununun kilitli tahminleri.
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS tahmin (" +
@@ -299,6 +301,19 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
         while (c.moveToNext()) runCatching { m[c.getString(0)] = Bulgular.Puan.valueOf(c.getString(1)) }
         m
     }
+
+    // ---------------- ölçüm sayıları ----------------
+
+    fun olcumEkle(zamanMs: Long, tur: AkisTuru, degerler: Map<String, Double>) {
+        for ((ad, d) in degerler) {
+            db.execSQL("INSERT INTO olcum(zaman_ms, tur, ad, deger) VALUES (?,?,?,?)", arrayOf<Any?>(zamanMs, tur.name, ad, d))
+        }
+    }
+
+    /** Bir ölçümün geçmiş değerleri, eskiden yeniye. */
+    fun olcumler(tur: AkisTuru, ad: String): List<Double> = db.rawQuery(
+        "SELECT deger FROM olcum WHERE tur = ? AND ad = ? ORDER BY zaman_ms", arrayOf(tur.name, ad)
+    ).use { c -> val l = ArrayList<Double>(); while (c.moveToNext()) l += c.getDouble(0); l }
 
     // ---------------- Kendini tahmin ----------------
 
