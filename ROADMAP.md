@@ -49,13 +49,13 @@ V0'daki Instagram dosya seçici K-22 ile kaldırıldı.
 |---|---|---|---|
 | **V0 Temel** | Yukarıdaki tablo | CI yeşil; APK'da INTERNET yok | ✓ |
 | **V1 Hızlı düello (M1)** | Ana ekran, sade anlatım, oynanabilir turlar, tepki süresi, Bradley–Terry, hızlı–rahat karşılaştırması, söylenen ilk 5 ile seçimler, çökme kaydı | θ geri bulma Spearman ≥ 0,85 (300 düello); emülatörde açılış ve tur testi (Android 14, 15) | ✓ (hızlı–rahat gücü hedefin altında, K-21) |
-| **V2 Çekirdek: eklenti arayüzü + ortak akış + birleşik model + M2 + M3 + Fark etmediklerin** | `AynaModulu` arayüzü ve kayıt; ortak olay akışı; birleşik model ve canlı öğrenme; UsageStats'tan akışa aktarım; Kendini tahmin oyunu (kilitli tahmin, canlı isabet); Fark etmediklerin ekranı ve puanlama | Sonraki uygulamada en iyi taban çizgisine ≥ +5 puan; yapısız kişide uydurma üstünlük yok; ekilmemiş zincir 0; her olay türünün tek sahibi (K-26, K-29) | ← şimdi |
-| **V3 Galeri hafızası (M4)** | Cihaz içi görüntü gömmesi, sıfır atışlı konu adları, kümeleme, konu kayması; FOTO olayları akışa; yüz ve konum yok | Konu doğruluğu ≥ %80; APK ≤ 200 MB | Sırada |
-| **V4 Serbest yazı (M5)** | Günlük 60 saniye, tempo, cümle gömmesi, tema kümeleri; YAZI olayları akışa; metin saklanmaz | Tema bulma ≥ %80; koruma ihlali 0 | Sırada |
-| **V5 Ses enerjisi (M6)** | 20 saniye, bellekte işleme, RMS, YIN F0, hece temposu; SES olayları akışa; ses diske yazılmaz | F0 hatası ≤ 3 Hz; ses diske yazılmıyor (test) | Sırada |
-| **V6 Çapraz doğrulama ve rapor** | Bulgu iddiaları, tutarlılık kuralları, Fisher + BH, otomatik pilot ve beklenmedik anlar bulguları, aylık rapor | Rastgele 50 boyutta Güçlü kart ≤ %5; "bilmiyordum ama doğru" ≥ %30 | Sırada |
+| **V2 Çekirdek: eklenti arayüzü + ortak akış + birleşik model + M2 + M3 + Fark etmediklerin** | `AynaModulu` arayüzü ve kayıt; ortak olay akışı; birleşik model ve canlı öğrenme; UsageStats'tan akışa aktarım; Kendini tahmin oyunu (kilitli tahmin, canlı isabet); Fark etmediklerin ekranı ve puanlama | Sonraki uygulamada en iyi taban çizgisine ≥ +5 puan; yapısız kişide uydurma üstünlük yok; ekilmemiş zincir 0; her olay türünün tek sahibi (K-26, K-29) | ✓ (emülatörde) |
+| **V3 Galeri hafızası (M4)** | Cihaz içi görüntü gömmesi, sıfır atışlı konu adları, kümeleme, konu kayması; FOTO olayları akışa; yüz ve konum yok | Konu doğruluğu ≥ %80; APK ≤ 200 MB | ✓ MobileNet + kaba konu sözlüğü (K-34) |
+| **V4 Serbest yazı (M5)** | Günlük 60 saniye, tempo, cümle gömmesi, tema kümeleri; YAZI olayları akışa; metin saklanmaz | Tema bulma ≥ %80; koruma ihlali 0 | ✓ konu sözlüğüyle (K-32) |
+| **V5 Ses enerjisi (M6)** | 20 saniye, bellekte işleme, RMS, YIN F0, hece temposu; SES olayları akışa; ses diske yazılmaz | F0 hatası ≤ 3 Hz; ses diske yazılmıyor (test) | ✓ |
+| **V6 Çapraz doğrulama ve rapor** | Bulgu iddiaları, tutarlılık kuralları, Fisher + BH, otomatik pilot ve beklenmedik anlar bulguları, aylık rapor | Rastgele 50 boyutta Güçlü kart ≤ %5; "bilmiyordum ama doğru" ≥ %30 | Kısmen: haftaları bölme, bağımsız destek, çelişki (K-31); Fisher, otomatik pilot bulguları ve aylık rapor sırada |
 | **V7 Yayın** | Kalıcı imza anahtarı, Türkçe ve İngilizce arayüz, erişilebilirlik, Play Store hazırlığı | Tüm testler yeşil | Yayına gönderme Ekrem'in adımı |
 | *Dışa aktarımlar* | Instagram, TikTok vb. (eski D1–D7) | — | **Rafta** (K-22) |
 | *Akış aynası* | İsteğe bağlı ekran kaydı oturumu | — | **Ekrem'in ayrı onayı olmadan başlamaz** (K-10) |
 
-Ekrem'in isteğiyle (16:10) M4–M6 V2'nin hemen ardından, aralarında beklemeden gelir; her biri kendi taslak PR'ı ve aynı bağlantıda yeni APK ile.
+**Ayna 1.0** (V0–V5 ve V6'nın ilk kısmı) ön sürüm olmayan bir GitHub sürümü olarak aynı APK bağlantısında yayınlandı. Android 14 ve 15 emülatörlerinde her modülün ana akışı sınandı; S25+ üzerinde doğrulanmadı. Kalıcı imza anahtarı (V7) Ekrem'in GitHub'a gizli anahtar eklemesini bekliyor; o zamana kadar geliştirme anahtarı (K-13).

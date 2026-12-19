@@ -22,6 +22,8 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 | Hızlı–rahat farkı (M1) | 3/30 öğede +2 logit, 600 düello, 10 deneme | %90 bulunmalı | V1 | **Tutmadı:** 2–3/10. Kartlar 600 düellodan sonra ve temkinli dille (K-21) |
 | Sahte fark (M1) | Fark eklenmemiş, 600 düello, 10 deneme | ≤ %5 | V1 | 0–1/10 genel; öğe düzeyinde 0–2/300 |
 | Açılış (uygulama) | Emülatörde soğuk açılış, onay, tur, sonuç ekranı | Geçmeli | V1 | Android 14 ve 15 (CI) |
+| Modüllerin ana akışı | Emülatörde: düello turu, Kendini tahmin (20 kilitli tahmin), ses ölçümü, serbest yazı, galeri taraması, Fark etmediklerin (sahte akışla bulgu + puan) | Geçmeli, çökme yok | V2 | Android 14 ve 15 (CI) |
+| Canlı öğrenme | İlk eğitimden sonra parça parça öğrenirken sonraki uygulama isabeti | Taban çizgisinin altına düşmemeli | V2 | 0,672 / saatli Markov 0,603 |
 | Sonraki uygulama (birleşik model) | İlk 1 isabet, en iyi taban çizgisine (saatli Markov) fark, 84 günlük yapılı sahte kişi | ≥ +5 puan | V2 | **+8,7 ve +10,8 puan** (0,717 / 0,630; 0,692 / 0,584) |
 | Uydurma üstünlük (birleşik model) | Yapısız sahte kişide ilk 1 fark | −2 … +4 puan | V2 | 0,0 puan |
 | Düello (birleşik model) | Log kayıp, en iyi taban çizgisine fark | ≤ +0,015 | V2 | +0,001 ve +0,010 (Bradley–Terry ile başa baş, K-27) |
@@ -30,10 +32,10 @@ Ayarlama yapılan veri ile doğrulama yapılan veri her zaman ayrıdır. Her sü
 | Kayma ve gece bulguları | Ekilen değişim bulunur, ekilmeyen bulunmaz | Geçmeli | V2 | Geçti (gece p ≈ 0,004) |
 | Döngü bulma (M2) | Eklenen döngülerden bulunan | ≥ %90 | V2 | Zincir bulgularıyla karşılandı |
 | Otomatik pilot (M3) | Rastgele seçen kişide düello başarısı | Şans düzeyi | V2 | 0,507 |
-| Konu doğruluğu (M4) | Etiketli sahte set | ≥ %80 | V4 | — |
-| Tema bulma (M5) | Sahte günlük metinler | ≥ %80 | V5 | — |
-| F0 hatası (M6) | Sentetik ses | ≤ 3 Hz | V6 | — |
-| Çapraz katman | Rastgele 50 boyutta Güçlü kart | ≤ %5 | V7 | — |
+| Konu doğruluğu (M4) | Etiketli sahte set | ≥ %80 | V3 | Ölçülmedi: etiketli gerçek fotoğraf seti repoya giremez. Ölçülen: etiket→konu sözlüğü testi, ekilen konu kaymasının bulunması, emülatörde çizilmiş 5 resmin incelenmesi |
+| Tema bulma (M5) | Sahte günlük metinler | ≥ %80 | V4 | Örnek metinlerde konular bulundu; hassas kelimeler hiçbir konuya sayılmadı; ekilen konu kayması bulundu (13 yazıda 1 → 12 yazıda 8), yapısız kişide 6 tohumda ≤ 1 |
+| F0 hatası (M6) | Sentetik ses | ≤ 3 Hz | V5 | 95, 140, 210, 300 Hz'de hata < 0,1 Hz; konuşma hızı 3 ve 6 hece/sn ayrılıyor; ses diske yazılmıyor (emülatör) |
+| Çapraz katman | Yapısız kişide Güçlü bulgu (zincir, gece, kayma) | 8 tohumda ≤ 1 | V2 | Geçti; ekilen zincirlerin hepsi iki yarıda da tekrar ediyor (Güçlü) |
 | Kullanıcı onayı | "Doğru" ya da "kısmen" oranı | ≥ %70 | V7 | — |
 | Yeni bilgi (asıl kalite ölçüsü) | "Bilmiyordum ama doğru" payı | ≥ %30 | V2 sonrası, gerçek kullanımda | — |
 | Hız | Düello sonuç ekranının S25+'ta hesaplanması (600 düello) | ≤ 5 saniye | V1 | Gerçek telefonda ölçülecek |

@@ -187,6 +187,9 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 ### M2 Telefon ritmi
 
+> **Uygulanan (V2):** Uygulama her açıldığında `AkisAktarimi` son okumadan bu yana `ACTIVITY_RESUMED` (uygulama açılışı; ana ekran ve sistem arayüzü hariç, art arda aynı uygulama tek sayılır), `KEYGUARD_HIDDEN` (kilit açma) ve `SCREEN_NON_INTERACTIVE` (ekran kapanma) olaylarını ortak akışa yazar; ilk okumada son 10 gün. WorkManager yerine açılışta okuma seçildi (K-33). Döngü bulma PrefixSpan yerine "otomatik zincir" bulgusuyla yapılır (1 ve 2 adımlık bağlam, Wilson alt sınırı); saat alışkanlığı, kayma ve gece–ertesi gün bulguları [Fark etmediklerin](#fark-etmediklerin) bölümünde. Uygulama adları paket adından telefonda çevrilir (`<queries>` ile yalnızca başlatıcıdaki uygulamalar).
+
+
 **Amaç:** Telefonu nasıl kullandığını, uygulamalar arası döngüleri ve gün içi ritmi görmek.
 
 **Girdi:** Android `UsageStatsManager.queryEvents`: `ACTIVITY_RESUMED`, `ACTIVITY_PAUSED`, `KEYGUARD_HIDDEN` (kilit açma), `SCREEN_INTERACTIVE` / `SCREEN_NON_INTERACTIVE`. Android geçmişi kısa tutar (V0'da S25+ üzerinde ölçülecek), bu yüzden Ayna kurulduktan sonra günde bir kez `WorkManager` ile kendi şifreli kaydını tutar. WorkManager ağ gerektirmez.
@@ -235,6 +238,9 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 
 ### M4 Galeri hafızası
 
+> **Uygulanan (V2, K-34):** Görüntü modeli MobileNet v1 1.0 224, 8 bit (TensorFlow, Apache-2.0), TensorFlow Lite ile telefonda çalışır; model CI'da TensorFlow'un resmi adresinden indirilip APK'nın içine konur, uygulama internete çıkmaz. Fotoğrafın 224 × 224 önizlemesi bellekte modele verilir; en olası ImageNet etiketi (olasılık ≥ 0,2) sabit bir sözlükle 8 kaba konuya çevrilir: Hayvanlar, Yemek ve içecek, Doğa ve manzara, Taşıtlar, Ekran görüntüsü ve yazı, Mekân ve eşya, Giyim ve aksesuar, Diğer. ImageNet'te kişi sınıfı yoktur; yüz ve kişi tanıma, konum okuma yoktur. Son 120 günden en çok 3000 fotoğraf; incelenen fotoğrafın yalnızca MediaStore kimliği, çekim zamanı ve konusu kaydedilir. Bulgu: son 60 gün ile önceki 60 gün arasında konu payı farkı (iki oran z, BH %5, en az 15 puan, her dönemde en az 40 çekim). SigLIP ve HDBSCAN planı ileri sürüme kaldı: APK boyutu ve lisans doğrulaması.
+
+
 **Amaç:** Kendi fotoğraflarının yıllar içinde hangi konularda yoğunlaştığını ve nasıl kaydığını görmek.
 
 **Girdi:** Kullanıcının seçtiği albümler (Android fotoğraf seçicisi ya da `READ_MEDIA_IMAGES` ile yalnızca izin verilen öğeler) ve EXIF tarihi. Konum bilgisi kullanılmaz.
@@ -260,6 +266,9 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 **KareSeç ile ilişki:** KareSeç'teki cihaz içi görüntü analizi fikirleri yeniden kullanılabilir; kod taşınırsa lisansı ve kaynağı KARARLAR'a yazılır.
 
 ### M5 Bir dakikalık serbest yazı
+
+> **Uygulanan (V2, K-32):** Süre ilk harfle başlar, 60 saniyede ya da "Bitir"le biter. Metin yalnızca bellekte işlenir ve hemen silinir. Ölçülen: kelime sayısı, dakikadaki karakter (yazma hızı), 13 konuluk sabit Türkçe kök sözlüğünden geçen konular (İş, Okul ve ders, Arkadaşlar, Aile, Spor, Müzik, Yemek, Seyahat, Film ve dizi, Teknoloji, Ev, Doğa, Alışveriş; hassas kategori yok, o konulardaki kelimeler hiçbir konuya sayılmaz). YAKE'den esinlenen "öne çıkan kelimeler" yalnızca sonuç ekranında gösterilir, kaydedilmez. Akışa her konu için bir YAZI olayı yazılır; sayı = yazma hızının kişisel sağlam z değeri (5 yazıdan sonra). Bulgular: konu kayması (son 14 gün / önceki 14 gün, her dönemde en az 7 yazı) ve geç gece–ertesi gün yazma hızı. Cümle gömmesi modeli bu sürümde yok; konu sözlüğü daha az yakalar ama metin ve model telefonda kalır.
+
 
 **Amaç:** Her gün bir dakika aklından geçeni yazdığında, zamanla tekrar eden temaları, hiç yazmadığın konuları ve yazma temposunu görmek.
 
@@ -288,6 +297,9 @@ Bu altı modül platform dışa aktarımı gerektirmez. Veri uygulama içinde ü
 **Nasıl yanlış olabilir:** Kısa metinlerde gömme gürültülüdür; yapıştırılan metin; aynı günün tekrar yazılması.
 
 ### M6 Ses enerjisi
+
+> **Uygulanan (V2):** 20 saniye, 16 kHz tek kanal, ses yalnızca bellekte; analizden sonra dizi sıfırlanıp atılır, diske yazılmaz (emülatör testi uygulama klasöründe ses dosyası olmadığını denetler). Ölçülen: konuşulan çerçevelerin ortanca enerjisi (dBFS), YIN ile ses perdesi (sentetik seste hata < 0,1 Hz), şiddet tepelerinden konuşma hızı (saniyede hece, yaklaşık), 200 ms ve üstü duraklamaların payı. Konuşma 3 saniyeden kısaysa ölçüm sayılmaz. Akışa SES olayı yazılır; sayı = enerjinin kişisel sağlam z değeri (son 30 ölçüm, en az 5). Bulgu: geç gecelerin ertesinde enerji farkı (karıştırma sınaması); telefon ritminin aynı yöndeki gece bulgusuyla bağımsız destek olarak birleşir. Sağlık, duygu, kimlik çıkarımı yok; perde yalnızca sayı olarak gösterilir, yorumlanmaz.
+
 
 **Amaç:** Günlük 20 saniyelik ses kaydından yalnızca **enerji, tempo ve ses perdesi** ölçüp M2 telefon ritmiyle yan yana koymak: yorucu günleri görmek.
 
@@ -373,6 +385,9 @@ Reklam ilgileri, önerilen konular ve reklamveren listesi **doğrudan gösterilm
 ---
 
 ## Çapraz doğrulama katmanı
+
+> **Uygulanan (V2, K-31, `CaprazDogrulama`):** Her bulgu bir boyut (örnek `gece`, `saat:<uygulama>`, `konu:foto:doga`), yön ve ham kaynak (kullanım, düello, beyan, galeri, yazı, ses) taşır. (1) **Kararlılık:** telefon kullanımından gelen bulgular verinin tek ve çift haftalarında ayrı ayrı yeniden hesaplanır; iki yarıda çıkarsa Güçlü, birinde Olası, hiçbirinde çıkmazsa gösterilmez. (2) **Bağımsız destek:** aynı boyutta, aynı yönde, ortak ham kaynağı olmayan başka bir bulgu varsa Güçlü (örnek: geç gecelerin ertesinde telefonu geç açma + sesin enerjisinin düşük olması). (3) **Çelişki:** aynı boyutta ters yönlü bulgular gösterilmez. Yarılara bölünemeyen bulgular (kayma, düello) kendi sınamalarıyla gelir: güven ≥ 0,9 ise Güçlü, değilse Olası. Fisher birleştirmesi ve 50 rastgele boyut testi sonraki adım; şimdilik yapısız sahte kişilerde (8 tohum) zincir, gece ve kayma türünden Güçlü bulgu en çok 1.
+
 
 Tek bir modülün bulgusu kartı **açmaz**; kart, modüller birbirini desteklediğinde ya da en azından çelişmediğinde gösterilir. Bu katman her modülden bağımsız çalışır ve `docs/DEGERLENDIRME.md`'deki sahte bulgu hedefini (≤ %5) tutturmanın ana aracıdır.
 

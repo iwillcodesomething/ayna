@@ -190,3 +190,27 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 - **Karar:** Yol haritası repo kökünde `ROADMAP.md`'dir; `docs/YOL-HARITASI.md` oraya taşındı. Yeni numaralandırma: V0 Temel, V1 Hızlı düello, V2 Çekirdek (eklenti arayüzü + akış + birleşik model + M2 + M3 + Fark etmediklerin), V3 Galeri, V4 Serbest yazı, V5 Ses, V6 Çapraz doğrulama ve rapor, V7 Yayın. K-20'deki sıra geçersiz. Katkı kuralları `CONTRIBUTING.md`'de.
 - **Neden:** Ekrem ROADMAP.md ve açık kaynak katkı rehberi istedi; birden çok numaralandırma kafa karıştırıyordu.
 - **Kimin:** Ekrem (istek), Claude (düzen).
+
+### K-31 Çapraz doğrulama: haftaları ikiye bölme, bağımsız destek, çelişki
+- **Tarih:** 2026-12-19
+- **Karar:** Fark etmediklerin ekranındaki her bulgu `CaprazDogrulama`'dan geçer: telefon kullanımı bulguları tek ve çift haftalarda yeniden hesaplanır (iki yarıda çıkarsa Güçlü, birinde Olası, hiçbirinde gösterilmez); ortak ham kaynağı olmayan aynı yönlü bulgu Güçlü yapar; ters yönlü bulgular gizlenir. Ekranda her bulgunun yanında neden bu düzeyde olduğu yazar.
+- **Neden:** Tek bir sınamayı geçen bulgu tesadüf olabilir; kişinin göreceği her şeyin ikinci bir kanıtı olmalı.
+- **Kimin:** Claude.
+
+### K-32 Serbest yazıda cümle gömmesi yerine konu sözlüğü
+- **Tarih:** 2026-12-19
+- **Karar:** M5 bu sürümde gömme modeli kullanmaz; 13 konuluk sabit Türkçe kök sözlüğü, yazma hızı ve YAKE'den esinlenen öne çıkan kelimeler (kaydedilmez). Metin bellekte işlenip silinir; akışa yalnızca konu kimliği ve sayı gider.
+- **Neden:** Çok dilli gömme modeli APK'ya ~40–120 MB ekler ve lisans/kırpma doğrulaması ister; sözlük, hassas kategorileri baştan dışarıda bırakmayı da kolaylaştırır. Bedeli: sözlükte olmayan konular yakalanmaz.
+- **Kimin:** Claude.
+
+### K-33 Kullanım olayları açılışta okunur
+- **Tarih:** 2026-12-19
+- **Karar:** Telefon ritmi olayları WorkManager ile arka planda değil, uygulama her açıldığında son okumadan bu yana okunur. Android ayrıntılı olayları yaklaşık 7–10 gün tuttuğu için Ayna'yı en az haftada bir açmak gerekir; açılmayan günler akışta boş kalır.
+- **Neden:** Arka plan işi, uygulamanın kendisi dışında hiçbir şey çalıştırmama sözünü sade tutar ve pil/izin sorusunu ortadan kaldırır. İleride WorkManager eklenebilir (ağ gerektirmez).
+- **Kimin:** Claude.
+
+### K-34 Galeri için MobileNet v1 (8 bit) ve kaba konu sözlüğü
+- **Tarih:** 2026-12-19
+- **Karar:** M4, TensorFlow'un MobileNet v1 1.0 224 8 bit modelini (Apache-2.0, ~4 MB) TensorFlow Lite (Apache-2.0) ile telefonda çalıştırır. Model repoya konmaz, CI'da TensorFlow'un resmi adresinden indirilip APK'ya paketlenir. ImageNet etiketi 8 kaba konuya çevrilir; yüz/kişi tanıma ve konum yoktur.
+- **Neden:** SigLIP gibi sıfır atışlı modeller daha iyi konu adı verir ama APK'yı ~100 MB büyütür ve lisans doğrulaması ister; bu sürüm küçük ve lisansı açık modelle çalışan bir galeri modülü çıkarır.
+- **Kimin:** Claude.

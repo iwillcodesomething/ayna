@@ -3,7 +3,7 @@
 **Kendi tepkilerinle kendini tanı.** Ayna, kısa oyunlardaki seçimlerinden ve telefonu kullanma ritminden, **yalnızca telefonda** ve **bizim yazdığımız algoritmalarla** seni sana gösteren bir Android uygulamasıdır. Sosyal medya hesabı, dışa aktarım dosyası ya da dış servis gerekmez (K-22).
 
 - **İnternet izni yok.** Uygulama veriyi hiçbir yere gönderemez; bu, manifestte ve her derlemede denetlenir.
-- **Dış API yok.** Hesaba giriş yok, kazıma yok, sunucu yok.
+- **Dış API yok.** Hesaba giriş yok, kazıma yok, sunucu yok. Galeri modeli (MobileNet, Apache-2.0) APK'nın içindedir.
 - **Kendi algoritmalarımız.** Bütün modüller tek bir olay akışına yazar; telefonda eğitilen tek bir kişisel model (GRU sıra modeli, iki kule, çok görevli) bu akıştan öğrenir. Yöntemler ve ölçülen sonuçlar: docs/ANALIZ-YONTEMLERI.md.
 - **Korumalar.** Sağlık, din, siyaset, cinsel yönelim, etnik köken çıkarımı ve kişilik teşhisi yok.
 
@@ -15,11 +15,16 @@ Telefonda kurma ve deneme adımları: [docs/S25-DENEME.md](docs/S25-DENEME.md)
 
 ## Uygulamayı açınca
 
-Ana ekranda tek cümlelik açıklama ve altı modülün kartı var; her kart bir bulguya ne kadar kaldığını gösterir.
+Altı modül ve hepsinin beslediği tek bir kişisel model:
 
-1. **Hızlı düello** (oynanabilir): 40 düelloluk turlar; hızlı ve rahat seçimler, tepki süresi, söylediğin ilk 5 ile seçimlerinin karşılaştırması.
-2. **Telefon ritmi** (izin ve ilk ölçüm hazır; ritim analizi sıradaki sürümde).
-3. Kendini tahmin, 4. Galeri hafızası, 5. Serbest yazı, 6. Ses enerjisi (sırada).
+1. **Hızlı düello:** iki seçenekten birine dokun; içgüdü (hızlı) ve karar (rahat) seçimleri, söylediğin ilk 5 ile karşılaştırma.
+2. **Telefon ritmi:** Android kullanım kayıtlarından uygulama açılışları, kilit açma, ekran kapanma; model sıradaki uygulamanı tahmin eder.
+3. **Kendini tahmin:** Ayna seçimini sen seçmeden önce tahmin edip kilitler; seni ne kadar önceden bildiğini canlı gösterir.
+4. **Galeri hafızası:** fotoğraflarının konuları telefondaki küçük bir görüntü modeliyle; yüz ve konum yok.
+5. **Bir dakikalık serbest yazı:** konular ve yazma hızı; metin saklanmaz.
+6. **Ses enerjisi:** 20 saniyede enerji, perde, konuşma hızı; ses saklanmaz.
+
+**Fark etmediklerin:** bütün modüllerden, kanıtıyla, fark etmediğin davranış düzenleri; çapraz doğrulamadan geçer, sen puanlarsın.
 
 ## Durum
 
