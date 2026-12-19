@@ -62,6 +62,10 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        // Model dosyası sıkıştırılmadan paketlenir ki doğrudan belleğe eşlenebilsin.
+        noCompress += "tflite"
+    }
     packaging {
         resources.excludes += listOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/*.kotlin_module")
     }
@@ -87,8 +91,12 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
 
+    // Galeri hafızası (M4): cihaz içi görüntü sınıflandırma (Apache-2.0). Ağ erişimi yok; model APK'nın içinde.
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
+
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
     androidTestImplementation("androidx.test:core-ktx:1.6.1")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

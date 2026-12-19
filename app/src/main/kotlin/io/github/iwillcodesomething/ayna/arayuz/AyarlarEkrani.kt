@@ -121,6 +121,7 @@ private fun SilmeKarti() {
             confirmButton = {
                 TextButton(onClick = {
                     SifreliVeritabani.hepsiniSil(ctx)
+                    io.github.iwillcodesomething.ayna.beyin.AynaBeyni.unut()
                     soruyor = false
                     mesaj = "Silindi."
                 }) { Text("Sil") }

@@ -47,6 +47,10 @@ sealed interface Ekran {
     data class DuelloSonuc(val tur: TurOzeti?) : Ekran
     data class BeyanAl(val alan: Alan) : Ekran
     data object Ayarlar : Ekran
+    data object KendiniTahmin : Ekran
+    data object FarkEtmediklerin : Ekran
+    /** M4–M6 gibi kendi ekranı olan modüller. */
+    data class Modul(val kimlik: String) : Ekran
 }
 
 @Composable
@@ -95,6 +99,9 @@ fun AynaUygulamasi() {
                         bitti = { ekran = Ekran.DuelloSonuc(null) },
                     )
                     Ekran.Ayarlar -> Sayfa(tabanli) { AyarlarEkrani(geri = { ekran = Ekran.Ana }) }
+                    Ekran.KendiniTahmin -> KendiniTahminEkrani(modifier = tabanli, geri = { ekran = Ekran.Ana })
+                    Ekran.FarkEtmediklerin -> Sayfa(tabanli) { FarkEtmediklerinEkrani(geri = { ekran = Ekran.Ana }) }
+                    is Ekran.Modul -> ModulEkrani(modifier = tabanli, kimlik = e.kimlik, geri = { ekran = Ekran.Ana })
                 }
             }
         }

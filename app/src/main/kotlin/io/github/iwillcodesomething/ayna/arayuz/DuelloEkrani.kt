@@ -48,6 +48,7 @@ import io.github.iwillcodesomething.ayna.veri.SifreliVeritabani
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import kotlin.random.Random
@@ -113,7 +114,7 @@ fun DuelloEkrani(modifier: Modifier, bitti: (TurOzeti) -> Unit, vazgec: () -> Un
                     kayitlar += k
                     kapsam.launch {
                         try {
-                            withContext(Dispatchers.IO) { SifreliVeritabani.ac(ctx).use { it.duelloEkle(k) } }
+                            withContext(Dispatchers.IO) { SifreliVeritabani.yazmaKilidi.withLock { SifreliVeritabani.ac(ctx).use { it.duelloEkle(k) } } }
                         } catch (t: Throwable) {
                             CokmeKaydi.yaz(ctx, "düello kaydı", t)
                         }

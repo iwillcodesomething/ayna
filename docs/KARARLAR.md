@@ -125,7 +125,7 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 
 ### K-20 Sürüm sırası yeniden düzenlendi
 - **Tarih:** 2026-12-15
-- **Karar:** K-11 ve K-12'den sonra sürümler: V0 Temel, V1 Hızlı düello, V2 Telefon ritmi + Instagram ayrıştırıcı, V3 Kendini tahmin, V4 Galeri hafızası, V5 Serbest yazı, V6 Ses enerjisi, V7 Dışa aktarım analizleri, V8 Çapraz doğrulama ve rapor, V9 Yayın. İlk yol haritasındaki V1–V8 bu düzene taşındı (bkz. YOL-HARITASI).
+- **Karar:** K-11 ve K-12'den sonra sürümler: V0 Temel, V1 Hızlı düello, V2 Telefon ritmi + Instagram ayrıştırıcı, V3 Kendini tahmin, V4 Galeri hafızası, V5 Serbest yazı, V6 Ses enerjisi, V7 Dışa aktarım analizleri, V8 Çapraz doğrulama ve rapor, V9 Yayın. İlk yol haritasındaki V1–V8 bu düzene taşındı (bkz. ROADMAP.md; K-30 ile yeniden düzenlendi).
 - **Neden:** Ekrem'in istediği sıra (M1→M6) korunurken Instagram ayrıştırıcısı ritim modülüyle birlikte geliyor; ikisi aynı ritim analizini kullanıyor ve birbirini çapraz doğruluyor.
 - **Kimin:** Claude.
 
@@ -152,4 +152,65 @@ Biçim: **tarih, karar, neden, reddedilen seçenekler, kimin kararı.**
 - **Tarih:** 2026-12-15
 - **Karar:** Uygulama çökerse hatanın teknik ayrıntısı telefonun içinde, yedeklenmeyen bir dosyaya yazılır ve bir sonraki açılışta ana ekranda gösterilir (kişisel veri yok; internet olmadığı için kendiliğinden hiçbir yere gitmez). CI'da uygulama Android 14 ve 15 emülatöründe soğuk açılır, ilk onay geçilir, bir tur oynanır, sonuç ekranı açılır. Bu testler geçmeden APK yayınlanmaz.
 - **Neden:** Ekrem V0'ın S25+ üzerinde "çalışmadığını" söyledi; V0'da yalnızca veritabanı test ediliyordu, ekranlar hiç açılmamıştı.
+- **Kimin:** Claude.
+
+### K-25 Tek ortak olay akışı ve tek birleşik model
+- **Tarih:** 2026-12-15
+- **Karar:** Bütün modüller (düello, telefon ritmi, galeri, yazı, ses) aynı zaman çizelgesine olay yazar. Tek bir kişisel model (GRU sıra modeli + iki kule puanlama + çok görevli başlıklar + çevrimiçi öğrenme) bu akıştan öğrenir; Kendini tahmin oyunu ve Fark etmediklerin bulguları bu modelden beslenir. Kod bizim; dayandığı yayınlar ANALIZ-YONTEMLERI'nde.
+- **Neden:** Ekrem: "algoritmayı bi kaç basit analiz yapıcı parçadan ibaret yapma. meta veya tiktok ile yarışabilsin". Kopuk analizler birbirinin verisini kullanamaz; tek model bütün kaynakları birlikte okur.
+- **Kimin:** Ekrem (yön), Claude (mimari).
+
+### K-26 Ölçülebilir hedef: güçlü taban çizgilerini geçmek
+- **Tarih:** 2026-12-15
+- **Karar:** Model önce-tahmin-sonra-öğren değerlendirmesiyle, zaman sıralı %70/%30 bölmede ölçülür. Hedefler testle bağlıdır: yapılı sahte kişide sonraki uygulamada ilk 1 isabet en iyi taban çizgisinden (saatli Markov dahil) en az 5 puan yüksek; düelloda log kayıp en iyi taban çizgisinden en fazla 0,015 kötü; süre tahmini tabandan iyi. Yapısız kişide uydurma üstünlük yok (±2–4 puan), rastgele seçen kişide düello doğruluğu şans düzeyinde. Ölçülen: ilk 1 isabet 0,717 ve 0,692 (taban 0,630 ve 0,584).
+- **Neden:** "Yarışabilsin" iddiası ancak ölçülerek savunulabilir; zayıf taban çizgisini geçmek bir şey göstermez.
+- **Kimin:** Claude.
+
+### K-27 Düello başlığı geniş ve derin; bağlam etkisi henüz öğrenilemiyor
+- **Tarih:** 2026-12-15
+- **Karar:** Düello tahmini = Bradley–Terry (geniş) + merkezlenmiş bağlam × öğe başına 4 boyutlu vektör (derin), güçlü ağırlık sönümüyle; bağlam yalnızca "bugün" belleği ve sıradaki an. Böylece model düelloda Bradley–Terry'yi bozmaz.
+- **Neden:** Sahte kişiye eklenen "yorgun günlerde acele seçim" etkisi, günde tek turla 84–200 günde öğrenilemedi (gizli durumu bilen model bile yalnızca ~0,02 log kayıp kazanıyor). Daha serbest denemeler aşırı öğrenip taban çizgisinin altına düştü. Dürüst sonuç: düelloda model şimdilik Bradley–Terry kadar iyi; uygulama ve zaman tahmininde belirgin olarak daha iyi.
+- **Kimin:** Claude.
+
+### K-28 "Bilinçaltı" = söylemediğin davranış düzenleri; kalite ölçüsü "bilmiyordum ama doğru"
+- **Tarih:** 2026-12-15
+- **Karar:** "Bilinçaltını bile bilsin" hedefi şöyle ölçülür: söylenen ile yapılan arasındaki fark, otomatik davranış (zincirler, saat alışkanlıkları, acele–karar farkı, ileride modelin önceden bildiği davranışlar), fark edilmeyen kayma, gece ve ertesi gün bağı. "Fark etmediklerin" ekranında her bulgu kanıtıyla gelir ve kişi "bilmiyordum ama doğru / biliyordum / yanlış" diye puanlar. Asıl kalite ölçüsü "bilmiyordum ama doğru" payıdır; puanlar bulgu türlerinin sırasını belirler, "biliyordum" ve "yanlış" denenler tekrar gösterilmez.
+- **Sınır:** Bulgular davranış tarifidir; gizli duygu, kişilik etiketi, tanı, sağlık, din, siyaset, cinsel yönelim, etnik köken iddiası kurulmaz. Acele seçimlerin örtük tercih olarak güvenilirliği sınırlıdır ve bu ekranda yazılır.
+- **Neden:** Ekrem: "günün sonunda bilinçaltını bile biliyor olmalı bu app". Ölçülemeyen bir hedef doğrulanamaz; kişinin kendi puanı, "bunu gerçekten bilmiyor muydu" sorusunun tek dürüst cevabıdır.
+- **Kimin:** Ekrem (yön), Claude (tanım).
+
+### K-29 Modüller eklentidir; ortak şema ortak olay akışıdır
+- **Tarih:** 2026-12-15
+- **Karar:** Her modül `AynaModulu` arayüzünü uygulayan bir eklentidir: anlatımını, izinlerini, ortak akışa yazdığı ve okuduğu olay türlerini ve isteğe bağlı kendi bulgularını bildirir. Modüller kendi modelini kurmaz; ortak çekirdek şema `AkisOlayi` ve tek birleşik modeldir. `ModullerTest` kuralları denetler (her olay türünün tek sahibi, yasak izin yok, anlatımlar korumalardan geçer). Bulgu motoru (`Bulgular.hesapla`) kayıtlı modüllerin bulgularını toplar.
+- **Neden:** Ekrem: altı modülün ortak bir çekirdek veri şeması üzerinde çalışmasını sağlayacak eklenti mimarisi. Yeni bir modül çekirdeği değiştirmeden eklenebilmeli ve birleşik modeli kendiliğinden beslemeli.
+- **Kimin:** Ekrem (yön), Claude (arayüz).
+
+### K-30 Tek yol haritası: ROADMAP.md
+- **Tarih:** 2026-12-15
+- **Karar:** Yol haritası repo kökünde `ROADMAP.md`'dir; `docs/YOL-HARITASI.md` oraya taşındı. Yeni numaralandırma: V0 Temel, V1 Hızlı düello, V2 Çekirdek (eklenti arayüzü + akış + birleşik model + M2 + M3 + Fark etmediklerin), V3 Galeri, V4 Serbest yazı, V5 Ses, V6 Çapraz doğrulama ve rapor, V7 Yayın. K-20'deki sıra geçersiz. Katkı kuralları `CONTRIBUTING.md`'de.
+- **Neden:** Ekrem ROADMAP.md ve açık kaynak katkı rehberi istedi; birden çok numaralandırma kafa karıştırıyordu.
+- **Kimin:** Ekrem (istek), Claude (düzen).
+
+### K-31 Çapraz doğrulama: haftaları ikiye bölme, bağımsız destek, çelişki
+- **Tarih:** 2026-12-19
+- **Karar:** Fark etmediklerin ekranındaki her bulgu `CaprazDogrulama`'dan geçer: telefon kullanımı bulguları tek ve çift haftalarda yeniden hesaplanır (iki yarıda çıkarsa Güçlü, birinde Olası, hiçbirinde gösterilmez); ortak ham kaynağı olmayan aynı yönlü bulgu Güçlü yapar; ters yönlü bulgular gizlenir. Ekranda her bulgunun yanında neden bu düzeyde olduğu yazar.
+- **Neden:** Tek bir sınamayı geçen bulgu tesadüf olabilir; kişinin göreceği her şeyin ikinci bir kanıtı olmalı.
+- **Kimin:** Claude.
+
+### K-32 Serbest yazıda cümle gömmesi yerine konu sözlüğü
+- **Tarih:** 2026-12-19
+- **Karar:** M5 bu sürümde gömme modeli kullanmaz; 13 konuluk sabit Türkçe kök sözlüğü, yazma hızı ve YAKE'den esinlenen öne çıkan kelimeler (kaydedilmez). Metin bellekte işlenip silinir; akışa yalnızca konu kimliği ve sayı gider.
+- **Neden:** Çok dilli gömme modeli APK'ya ~40–120 MB ekler ve lisans/kırpma doğrulaması ister; sözlük, hassas kategorileri baştan dışarıda bırakmayı da kolaylaştırır. Bedeli: sözlükte olmayan konular yakalanmaz.
+- **Kimin:** Claude.
+
+### K-33 Kullanım olayları açılışta okunur
+- **Tarih:** 2026-12-19
+- **Karar:** Telefon ritmi olayları WorkManager ile arka planda değil, uygulama her açıldığında son okumadan bu yana okunur. Android ayrıntılı olayları yaklaşık 7–10 gün tuttuğu için Ayna'yı en az haftada bir açmak gerekir; açılmayan günler akışta boş kalır.
+- **Neden:** Arka plan işi, uygulamanın kendisi dışında hiçbir şey çalıştırmama sözünü sade tutar ve pil/izin sorusunu ortadan kaldırır. İleride WorkManager eklenebilir (ağ gerektirmez).
+- **Kimin:** Claude.
+
+### K-34 Galeri için MobileNet v1 (8 bit) ve kaba konu sözlüğü
+- **Tarih:** 2026-12-19
+- **Karar:** M4, TensorFlow'un MobileNet v1 1.0 224 8 bit modelini (Apache-2.0, ~4 MB) TensorFlow Lite (Apache-2.0) ile telefonda çalıştırır. Model repoya konmaz, CI'da TensorFlow'un resmi adresinden indirilip APK'ya paketlenir. ImageNet etiketi 8 kaba konuya çevrilir; yüz/kişi tanıma ve konum yoktur.
+- **Neden:** SigLIP gibi sıfır atışlı modeller daha iyi konu adı verir ama APK'yı ~100 MB büyütür ve lisans doğrulaması ister; bu sürüm küçük ve lisansı açık modelle çalışan bir galeri modülü çıkarır.
 - **Kimin:** Claude.
