@@ -441,6 +441,49 @@ object Bulgular {
         )
     }
 
+    /**
+     * Bir modülün konu olaylarında (yazı konuları, fotoğraf konuları) son dönem ile önceki dönem arasındaki fark.
+     * Aynı dakikadaki olaylar tek birim sayılır (bir yazı, art arda çekilmiş fotoğraflar). İki oran z sınaması,
+     * Benjamini–Hochberg %5, en az 15 puan fark; her dönemde en az [enAz] birim.
+     */
+    fun konuKaymasi(
+        g: Girdi, tur: AkisTuru, kaynak: String, pencereGun: Int, enAz: Int,
+        metin: (konu: String, artis: Boolean, p0: String, p1: String) -> String,
+        birim: String, not: String,
+    ): List<Bulgu> {
+        val gun = 86_400_000L
+        val birimler = g.akis.filter { it.tur == tur && it.oge != null }
+            .groupBy { it.zamanMs / 60_000 }.values.map { l -> l.first().zamanMs to l.mapNotNull { it.oge }.toSet() }
+        val son = birimler.filter { it.first > g.simdiMs - pencereGun * gun }
+        val once = birimler.filter { it.first in (g.simdiMs - 2 * pencereGun * gun)..(g.simdiMs - pencereGun * gun) }
+        if (son.size < enAz || once.size < enAz) return emptyList()
+        val adaylar = ArrayList<Triple<String, Double, Double>>()
+        for (k in (son.flatMap { it.second } + once.flatMap { it.second }).toSet()) {
+            val a = son.count { k in it.second }; val b = once.count { k in it.second }
+            val p = (a + b).toDouble() / (son.size + once.size)
+            val se = sqrt(p * (1 - p) * (1.0 / son.size + 1.0 / once.size))
+            if (se == 0.0) continue
+            val z = (a.toDouble() / son.size - b.toDouble() / once.size) / se
+            adaylar += Triple(k, z, iki_yonlu_p(z))
+        }
+        val sirali = adaylar.sortedBy { it.third }
+        var esik = -1
+        for (i in sirali.indices) if (sirali[i].third <= 0.05 * (i + 1) / sirali.size) esik = i
+        return sirali.take(esik + 1).mapNotNull { (k, z, p) ->
+            val a = son.count { k in it.second }; val b = once.count { k in it.second }
+            val p1 = a.toDouble() / son.size
+            val p0 = b.toDouble() / once.size
+            if (abs(p1 - p0) < 0.15) return@mapNotNull null
+            Bulgu(
+                kimlik("konu-kayma", tur.name, k, if (z > 0) "+" else "-", (g.simdiMs / (7 * gun)).toString()), Tur.KAYMA,
+                metin(k, z > 0, yuzde(p0), yuzde(p1)),
+                listOf("Önceki $pencereGun gün: ${once.size} $birim içinde $b; son $pencereGun gün: ${son.size} $birim içinde $a.", not),
+                guven = (1 - p * sirali.size).coerceIn(0.5, 0.99),
+                boyut = "konu:$kaynak:$k", yon = if (z > 0) 1 else -1, kaynak = setOf(kaynak),
+            )
+        }.take(3)
+    }
+
     internal fun ortanca(x: List<Double>): Double { val s = x.sorted(); return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2 }
 
     private const val BASLANGIC = "<kilit>"

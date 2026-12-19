@@ -13,3 +13,4 @@ gercek-veri/
 !app/imza/gelistirme.p12
 *.jks
 *.keystore
+app/src/main/assets/galeri/

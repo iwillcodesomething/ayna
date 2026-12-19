@@ -79,6 +79,8 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
             db.execSQL("CREATE TABLE IF NOT EXISTS blob (ad TEXT NOT NULL, parca INTEGER NOT NULL, veri BLOB NOT NULL, PRIMARY KEY(ad, parca))")
             // Fark etmediklerin puanları (K-28).
             db.execSQL("CREATE TABLE IF NOT EXISTS bulgu_puan (kimlik TEXT PRIMARY KEY, puan TEXT NOT NULL, zaman_ms INTEGER NOT NULL)")
+            // İncelenmiş fotoğrafların MediaStore kimliği (yeniden incelememek için) ve konusu. Fotoğrafın kendisi yok.
+            db.execSQL("CREATE TABLE IF NOT EXISTS foto (medya_id INTEGER PRIMARY KEY, zaman_ms INTEGER NOT NULL, konu TEXT NOT NULL)")
             // Ölçümlerin ham sayıları (ses enerjisi dB, yazma temposu…). Ses, metin ve görüntü burada yoktur; yalnızca sayılar.
             db.execSQL("CREATE TABLE IF NOT EXISTS olcum (id INTEGER PRIMARY KEY, zaman_ms INTEGER NOT NULL, tur TEXT NOT NULL, ad TEXT NOT NULL, deger REAL NOT NULL)")
             // Kendini tahmin oyununun kilitli tahminleri.
@@ -300,6 +302,20 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
         val m = HashMap<String, Bulgular.Puan>()
         while (c.moveToNext()) runCatching { m[c.getString(0)] = Bulgular.Puan.valueOf(c.getString(1)) }
         m
+    }
+
+    // ---------------- galeri ----------------
+
+    fun incelenmisFotolar(): Set<Long> = db.rawQuery("SELECT medya_id FROM foto", arrayOf<String>()).use { c ->
+        val s = HashSet<Long>(); while (c.moveToNext()) s += c.getLong(0); s
+    }
+
+    fun fotoEkle(medyaId: Long, zamanMs: Long, konu: String) =
+        db.execSQL("INSERT OR REPLACE INTO foto(medya_id, zaman_ms, konu) VALUES (?,?,?)", arrayOf<Any?>(medyaId, zamanMs, konu))
+
+    /** Konu → fotoğraf sayısı. */
+    fun fotoKonulari(): Map<String, Int> = db.rawQuery("SELECT konu, COUNT(*) FROM foto GROUP BY konu", arrayOf<String>()).use { c ->
+        val m = LinkedHashMap<String, Int>(); while (c.moveToNext()) m[c.getString(0)] = c.getInt(1); m
     }
 
     // ---------------- ölçüm sayıları ----------------

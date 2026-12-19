@@ -60,14 +60,15 @@ object Moduller {
         override val ad = "Galeri hafızası"
         override val kisaTanim = "Fotoğraflarının konularını ve zamanla nasıl değiştiğini telefonda özetler. Yüz tanıma ve konum yok."
         override val anlatim = Anlatim(
-            neYapacaksin = "Bir kez fotoğraflara erişim verirsin. Ayna fotoğrafları telefonda tek tek inceler, hiçbirini kopyalamaz.",
-            neyiOlcuyor = "Fotoğraflarının hangi konularda toplandığını ve bu konuların haftalar içinde nasıl kaydığını.",
-            ornekSonuc = "Son iki ayda yemek fotoğraflarının payı yarıya indi, doğa fotoğrafları iki katına çıktı.",
+            neYapacaksin = "Bir kez fotoğraflara erişim verirsin. Ayna son fotoğraflarını telefonda, kendi içindeki küçük bir görüntü modeliyle tek tek inceler; hiçbirini kopyalamaz.",
+            neyiOlcuyor = "Fotoğraflarının hangi konularda toplandığını (yemek, doğa, hayvanlar, taşıtlar, ekran görüntüsü…) ve bu konuların aylar içinde nasıl kaydığını. Yüz ve kişi tanıma, konum yok.",
+            ornekSonuc = "Son 60 günde fotoğraflarında 'Doğa ve manzara' daha sık (çekimlerin %12 kadarından %31 kadarına).",
         )
         override val izinler = listOf(Izin("android.permission.READ_MEDIA_IMAGES", "Fotoğrafların konusunu telefonda çıkarmak için. Fotoğraf hiçbir yere gitmez."))
         override val uretir = setOf(AkisTuru.FOTO)
-        override val enAzVeri = "500 fotoğraf"
-        override val durum = Durum.SIRADA
+        override val enAzVeri = "Son 120 günden en az 80 çekim"
+        override val durum = Durum.HAZIR
+        override fun bulgular(g: Bulgular.Girdi) = ayna.cekirdek.galeri.GaleriBulgulari.hesapla(g)
     }
 
     val serbestYazi = object : AynaModulu {

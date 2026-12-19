@@ -29,6 +29,14 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Galeri modelini indir (MobileNet v1 8 bit, Apache-2.0, TensorFlow)
+        run: |
+          mkdir -p app/src/main/assets/galeri
+          curl -fsSL --retry 3 -o /tmp/model.zip https://storage.googleapis.com/download.tensorflow.org/models/tflite/mobilenet_v1_1.0_224_quant_and_labels.zip
+          sha256sum /tmp/model.zip
+          unzip -o /tmp/model.zip -d app/src/main/assets/galeri
+          ls -la app/src/main/assets/galeri
+          head -3 app/src/main/assets/galeri/labels_mobilenet_quant_v1_224.txt
       - name: Çekirdek testleri (telefonsuz)
         run: ./gradlew --no-daemon :core:test
 
@@ -78,6 +86,14 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Galeri modelini indir (MobileNet v1 8 bit, Apache-2.0, TensorFlow)
+        run: |
+          mkdir -p app/src/main/assets/galeri
+          curl -fsSL --retry 3 -o /tmp/model.zip https://storage.googleapis.com/download.tensorflow.org/models/tflite/mobilenet_v1_1.0_224_quant_and_labels.zip
+          sha256sum /tmp/model.zip
+          unzip -o /tmp/model.zip -d app/src/main/assets/galeri
+          ls -la app/src/main/assets/galeri
+          head -3 app/src/main/assets/galeri/labels_mobilenet_quant_v1_224.txt
       - name: Test APK'larını önceden derle
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
