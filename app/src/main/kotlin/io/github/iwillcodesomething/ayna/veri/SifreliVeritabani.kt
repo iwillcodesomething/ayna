@@ -26,6 +26,9 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
 
         @Volatile private var kutuphaneYuklendi = false
 
+        /** Aynı anda iki bağlantının yazmaya çalışıp "veritabanı kilitli" hatası almaması için yazmalar sıraya girer. */
+        val yazmaKilidi = kotlinx.coroutines.sync.Mutex()
+
         private fun kutuphaneyiYukle() {
             if (!kutuphaneYuklendi) {
                 System.loadLibrary("sqlcipher")

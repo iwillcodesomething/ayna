@@ -30,7 +30,7 @@ object CaprazDogrulama {
         val tek = g.akis.filter { Math.floorDiv(it.zamanMs, HAFTA_MS) % 2 == 0L }
         val cift = g.akis.filter { Math.floorDiv(it.zamanMs, HAFTA_MS) % 2 != 0L }
         val onbellek = HashMap<Pair<Bulgular.Tur, Int>, List<Bulgular.Bulgu>?>()
-        fun yari(tur: Bulgular.Tur, i: Int): List<Bulgular.Bulgu>? = onbellek.getOrPut(tur to i) {
+        fun yariHesapla(tur: Bulgular.Tur, i: Int): List<Bulgular.Bulgu>? = onbellek.getOrPut(tur to i) {
             val akis: List<AkisOlayi> = if (i == 0) tek else cift
             val gy = g.copy(akis = akis)
             when (tur) {
@@ -40,6 +40,11 @@ object CaprazDogrulama {
                 // Kayma zamanın kendisidir, haftalara bölünemez; düello bulguları kendi karıştırma sınamasıyla gelir.
                 else -> null
             }
+        }
+        fun yari(b: Bulgular.Bulgu, i: Int): List<Bulgular.Bulgu>? {
+            // Haftalara bölme yalnızca telefon kullanımından gelen bulgular için tanımlı.
+            if (b.kaynak != setOf("kullanim")) return null
+            return yariHesapla(b.tur, i)
         }
 
         // Çelişkiler: aynı boyutta ters yön.
@@ -53,7 +58,7 @@ object CaprazDogrulama {
             val destek = bulgular.filter { o ->
                 o !== b && o.boyut == b.boyut && b.boyut.isNotEmpty() && o.yon == b.yon && o.kaynak.intersect(b.kaynak).isEmpty()
             }
-            val tekrar = (0..1).map { i -> yari(b.tur, i)?.any { it.boyut == b.boyut && it.yon == b.yon } }
+            val tekrar = (0..1).map { i -> yari(b, i)?.any { it.boyut == b.boyut && it.yon == b.yon } }
             val bolunebilir = tekrar.all { it != null }
             val kac = tekrar.count { it == true }
             val destekMetni = destek.flatMap { it.kaynak }.distinct().joinToString(", ") { kaynakAdi(it) }

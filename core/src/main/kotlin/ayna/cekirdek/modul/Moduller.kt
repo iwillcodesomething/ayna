@@ -92,12 +92,13 @@ object Moduller {
         override val anlatim = Anlatim(
             neYapacaksin = "Günde bir kez 20 saniye, istediğin bir şeyi anlatırsın.",
             neyiOlcuyor = "Sesinin yüksekliğini, perdesini, konuşma hızını ve duraklamalarını; bunların günden güne ve telefon ritminle birlikte nasıl değiştiğini. Ses yalnızca bellekte işlenir.",
-            ornekSonuc = "Gece geç yattığın günlerin ertesinde konuşma hızın ortalamanın altında.",
+            ornekSonuc = "Gece 01:00'den sonra telefonu kullandığın günlerin ertesinde sesinin enerjisi her zamankinden düşük.",
         )
         override val izinler = listOf(Izin("android.permission.RECORD_AUDIO", "20 saniyelik ölçüm için. Ses diske yazılmaz, yazıya dökülmez."))
         override val uretir = setOf(AkisTuru.SES)
         override val enAzVeri = "10 gün ölçüm"
-        override val durum = Durum.SIRADA
+        override val durum = Durum.HAZIR
+        override fun bulgular(g: Bulgular.Girdi) = ayna.cekirdek.ses.SesBulgulari.hesapla(g)
     }
 
     val hepsi: List<AynaModulu> = listOf(hizliDuello, telefonRitmi, kendiniTahmin, galeri, serbestYazi, sesEnerjisi)

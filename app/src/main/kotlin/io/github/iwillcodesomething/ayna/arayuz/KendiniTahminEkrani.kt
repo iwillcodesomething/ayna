@@ -48,6 +48,7 @@ import io.github.iwillcodesomething.ayna.veri.CokmeKaydi
 import io.github.iwillcodesomething.ayna.veri.SifreliVeritabani
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import kotlin.random.Random
@@ -127,10 +128,10 @@ fun KendiniTahminEkrani(modifier: Modifier, geri: () -> Unit) {
                     kapsam.launch {
                         try {
                             withContext(Dispatchers.IO) {
-                                SifreliVeritabani.ac(ctx).use {
+                                SifreliVeritabani.yazmaKilidi.withLock { SifreliVeritabani.ac(ctx).use {
                                     it.duelloEkle(kayit)
                                     it.tahminEkle(kayit.zaman.toEpochMilli(), k.ozet, k.tuz, k.tahmin.id, gercek.id, modelDogru, tabanDogru)
-                                }
+                                } }
                             }
                         } catch (t: Throwable) {
                             CokmeKaydi.yaz(ctx, "tahmin kaydı", t)

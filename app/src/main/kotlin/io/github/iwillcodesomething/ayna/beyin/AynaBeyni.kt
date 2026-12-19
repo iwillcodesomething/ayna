@@ -56,7 +56,7 @@ object AynaBeyni {
         (db.akis() + db.duellolar().mapNotNull(CanliOgrenme::duellodan)).sortedBy { it.zamanMs }
 
     suspend fun guncelle(ctx: Context): Durum = withContext(Dispatchers.Default) {
-        kilit.withLock {
+        kilit.withLock { SifreliVeritabani.yazmaKilidi.withLock {
             val app = ctx.applicationContext
             val izin = runCatching { KullanimOlcumu.izinVarMi(app) }.getOrDefault(false)
             SifreliVeritabani.ac(app).use { db ->
@@ -97,7 +97,7 @@ object AynaBeyni {
                 sonDurum = d
                 d
             }
-        }
+        } }
     }
 
     /** Model kaydedilmiş hâlinin bir kopyası (oyun içinde öğrenip asıl modeli bozmamak için). */

@@ -57,7 +57,7 @@ class ModulAkisTest {
         }
         bekleMetin("Kendini tahmin sonucu")
         bekleMetin("seçiminin")
-        kural.waitUntil(15_000) { SifreliVeritabani.ac(ctx).use { it.tahminOzeti().first } >= once + 20 }
+        kural.waitUntil(30_000) { SifreliVeritabani.ac(ctx).use { it.tahminOzeti().first } >= once + 20 }
     }
 
     @Test

@@ -33,6 +33,10 @@ class SahteHayat(
     private val durumEtkisi: Double = 2.0,
     /** Alan başına "rahatlatıcı" seçenek sayısı. */
     private val rahatlaticiSayisi: Int = 8,
+    /** Her akşam bir ses ölçümü (M6): kişisel z, yorgun günlerde ortalaması düşük. */
+    private val sesOlcumu: Boolean = false,
+    /** Her akşam bir serbest yazı (M5): konular ve yazma temposu; "muzik" konusu dönem boyunca artar. */
+    private val yaziOlcumu: Boolean = false,
 ) {
     val uygulamalar = listOf(
         "mesaj", "sosyal", "video", "kisa_video", "posta", "takvim", "belge", "haber", "harita", "muzik",
@@ -73,6 +77,10 @@ class SahteHayat(
         }
     }
 
+    companion object {
+        val YAZI_KONULARI = listOf("is", "okul", "arkadaslar", "spor", "muzik", "yemek", "seyahat", "film")
+    }
+
     private fun gauss(): Double {
         var u = 0.0; var v = 0.0
         while (u == 0.0) u = r.nextDouble()
@@ -109,7 +117,24 @@ class SahteHayat(
                 t = oturum(akis, t, dk % 1440, haftaSonu, yorgun)
                 sonBitis = t
             }
+            val aksam = if (sesOlcumu || yaziOlcumu) gunBasi + (1260 + r.nextInt(60)) * dakika else 0L
+            if (sesOlcumu && r.nextDouble() < 0.85) {
+                val z = gauss() - if (yorgun && !yapisiz) 1.5 else 0.0
+                akis += AkisOlayi(aksam, AkisTuru.SES, oge = "olcum", sayi = z.coerceIn(-5.0, 5.0))
+            }
+            if (yaziOlcumu && r.nextDouble() < 0.8) {
+                val tempo = (gauss() - if (yorgun && !yapisiz) 1.5 else 0.0).coerceIn(-5.0, 5.0)
+                val ilerleme = g.toDouble() / gun
+                val konular = YAZI_KONULARI.associateWith { k -> if (k == "muzik" && !yapisiz) 0.3 + 2.5 * ilerleme else 1.0 }
+                val secilen = HashSet<String>()
+                repeat(1 + r.nextInt(2)) {
+                    var x = r.nextDouble() * konular.values.sum()
+                    for ((k, w) in konular) { x -= w; if (x <= 0) { secilen += k; break } }
+                }
+                for ((i, k) in secilen.withIndex()) akis += AkisOlayi(aksam + 60_000 + i, AkisTuru.YAZI, oge = k, sayi = tempo)
+            }
         }
+        akis.sortBy { it.zamanMs }
         return akis
     }
 

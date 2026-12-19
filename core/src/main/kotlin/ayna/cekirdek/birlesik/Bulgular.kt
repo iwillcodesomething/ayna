@@ -96,7 +96,7 @@ object Bulgular {
 
     // ---------------- yardımcılar ----------------
 
-    private fun kimlik(vararg parca: String): String {
+    internal fun kimlik(vararg parca: String): String {
         val md = MessageDigest.getInstance("SHA-256").digest(parca.joinToString("|").toByteArray())
         return md.take(8).joinToString("") { "%02x".format(it) }
     }
@@ -111,9 +111,9 @@ object Bulgular {
         return (m - r) / d
     }
 
-    private fun yerelDakika(ms: Long, ofset: Int) = Math.floorMod(ms / 60_000 + ofset, 1440L).toInt()
-    private fun yerelGun(ms: Long, ofset: Int) = Math.floorDiv(ms / 60_000 + ofset - 240, 1440L) // gün 04:00'te başlar
-    private fun yuzde(x: Double) = "%${Math.round(x * 100)}"
+    internal fun yerelDakika(ms: Long, ofset: Int) = Math.floorMod(ms / 60_000 + ofset, 1440L).toInt()
+    internal fun yerelGun(ms: Long, ofset: Int) = Math.floorDiv(ms / 60_000 + ofset - 240, 1440L) // gün 04:00'te başlar
+    internal fun yuzde(x: Double) = "%${Math.round(x * 100)}"
     private fun saatMetni(dk: Int) = "%02d:%02d".format((dk / 60) % 24, dk % 60)
 
     /** Oturumlara bölünmüş uygulama dizileri: kilit açma ile ekran kapanması arası. */
@@ -324,7 +324,7 @@ object Bulgular {
     }
 
     @Suppress("FunctionName")
-    private fun iki_yonlu_p(z: Double): Double {
+    internal fun iki_yonlu_p(z: Double): Double {
         // Normal dağılım kuyruğu (Abramowitz–Stegun 7.1.26).
         val x = abs(z) / sqrt(2.0)
         val t = 1 / (1 + 0.3275911 * x)
@@ -390,7 +390,58 @@ object Bulgular {
         )
     }
 
-    private fun ortanca(x: List<Double>): Double { val s = x.sorted(); return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2 }
+    /** Geç geceler: yerel gün → önceki gece 01:00–04:00 arasında kilit açıldı mı (yalnızca kilit açma verisi olan günler). */
+    fun gecGeceler(g: Girdi): Map<Long, Boolean> {
+        val o = g.ofsetDakika
+        val gunler = g.akis.groupBy { yerelGun(it.zamanMs, o) }
+        if (gunler.values.none { l -> l.any { it.tur == AkisTuru.KILIT_ACMA } }) return emptyMap()
+        return gunler.keys.filter { gunler.containsKey(it - 1) }.associateWith { d ->
+            gunler.getValue(d - 1).any { it.tur == AkisTuru.KILIT_ACMA && yerelDakika(it.zamanMs, o) in 60 until 240 }
+        }
+    }
+
+    /**
+     * Günlük bir ölçümün (ses enerjisi, yazma temposu) geç gecelerin ertesinde farklı olup olmadığı.
+     * Ölçüm, olayın [AkisOlayi.sayi]'sındaki kişisel sağlam z değeridir. Yön: +1 = ertesi gün daha düşük.
+     * Boyut "gece": telefon ritminin aynı boyuttaki bulgusuyla bağımsız kaynak olarak birbirini destekler (K-31).
+     */
+    fun olcumVeGece(g: Girdi, tur: AkisTuru, kaynak: String, olcumAdi: String, tohum: Int = 11): List<Bulgu> {
+        val gece = gecGeceler(g)
+        val olcumler = g.akis.filter { it.tur == tur && it.sayi != null }
+            .groupBy { yerelGun(it.zamanMs, g.ofsetDakika) }
+            .mapValues { (_, l) -> l.map { it.sayi!! }.average() }
+            .filterKeys { it in gece }
+        val gec = olcumler.filter { gece.getValue(it.key) }.values.toList()
+        val normal = olcumler.filter { !gece.getValue(it.key) }.values.toList()
+        if (gec.size < 5 || normal.size < 5) return emptyList()
+        val fark = gec.average() - normal.average()
+        val r = Random(tohum)
+        val tum = gec + normal
+        var uc = 0
+        val N = 1999
+        repeat(N) {
+            val k = tum.shuffled(r)
+            if (abs(k.take(gec.size).average() - k.drop(gec.size).average()) >= abs(fark)) uc++
+        }
+        val p = (uc + 1.0) / (N + 1)
+        if (p > 0.05 || abs(fark) < 0.3) return emptyList()
+        val yon = if (fark < 0) 1 else -1
+        return listOf(
+            Bulgu(
+                kimlik("olcum-gece", tur.name, yon.toString()), Tur.GECE_ERTESI_GUN,
+                "Gece 01:00'den sonra telefonu kullandığın günlerin ertesinde $olcumAdi her zamankinden ${if (fark < 0) "düşük" else "yüksek"}.",
+                listOf(
+                    "${gec.size} geç gecenin ertesi ile ${normal.size} diğer gün karşılaştırıldı.",
+                    "Fark, kendi ortalamana göre ${"%.1f".format(abs(fark))} birim (kişisel ölçek: senin olağan oynaman 1 birim).",
+                    "Rastlantı olma olasılığı %${"%.1f".format(p * 100)} (karıştırma sınaması).",
+                ),
+                guven = (1 - p).coerceIn(0.0, 1.0),
+                boyut = "gece", yon = yon, kaynak = setOf(kaynak),
+            ),
+        )
+    }
+
+    internal fun ortanca(x: List<Double>): Double { val s = x.sorted(); return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2 }
 
     private const val BASLANGIC = "<kilit>"
 }

@@ -27,6 +27,7 @@ import io.github.iwillcodesomething.ayna.veri.CokmeKaydi
 import io.github.iwillcodesomething.ayna.veri.SifreliVeritabani
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private class BulguGorunumu(val sirali: List<CaprazDogrulama.Degerlendirilmis>, val puanlar: Map<String, Bulgular.Puan>, val olay: Int, val duello: Int)
@@ -114,7 +115,7 @@ fun FarkEtmediklerinEkrani(geri: () -> Unit) {
                                 OutlinedButton(
                                     onClick = {
                                         kapsam.launch {
-                                            withContext(Dispatchers.IO) { SifreliVeritabani.ac(ctx).use { it.puanYaz(b.kimlik, p) } }
+                                            withContext(Dispatchers.IO) { SifreliVeritabani.yazmaKilidi.withLock { SifreliVeritabani.ac(ctx).use { it.puanYaz(b.kimlik, p) } } }
                                             gorunum = BulguGorunumu(g.sirali, g.puanlar + (b.kimlik to p), g.olay, g.duello)
                                         }
                                     },
