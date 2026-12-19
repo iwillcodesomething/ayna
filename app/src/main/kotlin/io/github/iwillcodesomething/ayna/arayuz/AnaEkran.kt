@@ -31,7 +31,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import ayna.cekirdek.duello.DuelloAnalizi
 import ayna.cekirdek.duello.DuelloKaydi
 import ayna.cekirdek.duello.OgeSeti
+import androidx.compose.ui.platform.testTag
+import ayna.cekirdek.modul.Durum
+import ayna.cekirdek.modul.Moduller
 import io.github.iwillcodesomething.ayna.BuildConfig
+import io.github.iwillcodesomething.ayna.beyin.AynaBeyni
 import io.github.iwillcodesomething.ayna.olcum.KullanimOlcumu
 import io.github.iwillcodesomething.ayna.veri.CokmeKaydi
 import io.github.iwillcodesomething.ayna.veri.SifreliVeritabani
@@ -54,9 +58,11 @@ fun AnaEkran(git: (Ekran) -> Unit) {
             TextButton(onClick = { CokmeKaydi.temizle(ctx); cokme = null }) { Text("Kapat") }
         }
     }
+    FarkEtmediklerinKarti(git)
     DuelloModulKarti(git)
     RitimModulKarti()
-    SiradakiModuller()
+    TahminModulKarti(git)
+    SiradakiModuller(git)
     TextButton(onClick = { git(Ekran.Ayarlar) }) { Text("Gizlilik, veri silme ve sürüm (${BuildConfig.VERSION_NAME})") }
 }
 
@@ -83,7 +89,7 @@ private fun DuelloModulKarti(git: (Ekran) -> Unit) {
         }
     }
     Kart("1 · Hızlı düello") {
-        Text("İki seçenekten birine dokunursun (örneğin 🍕 Pizza mı 🍣 Suşi mi). Acele ettiğinde neyi, düşündüğünde neyi seçtiğini ve \"severim\" dediğinle gerçekten seçtiğinin tutup tutmadığını gösterir.")
+        Text(Moduller.hizliDuello.kisaTanim)
         val k = kayitlar
         if (k == null) {
             Text("Yükleniyor…")
@@ -117,40 +123,59 @@ private fun RitimModulKarti() {
     val ctx = LocalContext.current
     val yasam = LocalLifecycleOwner.current
     var izin by remember { mutableStateOf(false) }
-    var sonuc by remember { mutableStateOf<KullanimOlcumu.Sonuc?>(null) }
+    var durum by remember { mutableStateOf(AynaBeyni.sonDurum) }
     var hata by remember { mutableStateOf<String?>(null) }
-    var yenile by remember { mutableIntStateOf(0) }
-    // Ayarlar'dan dönünce izni yeniden denetle.
-    LaunchedEffect(yenile) {
+    // Her açılışta (ve Ayarlar'dan dönünce) yeni kullanım olayları akışa eklenir, model öğrenir.
+    LaunchedEffect(Unit) {
         yasam.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             izin = runCatching { KullanimOlcumu.izinVarMi(ctx) }.getOrDefault(false)
-            if (izin && sonuc == null) {
-                try {
-                    sonuc = withContext(Dispatchers.IO) { KullanimOlcumu.olc(ctx) }
-                } catch (t: Throwable) {
-                    CokmeKaydi.yaz(ctx, "kullanım ölçümü", t)
-                    hata = "Ölçüm yapılamadı: ${t.javaClass.simpleName}"
-                }
+            try {
+                durum = AynaBeyni.guncelle(ctx)
+            } catch (t: Throwable) {
+                CokmeKaydi.yaz(ctx, "model güncelleme", t)
+                hata = "Model güncellenemedi: ${t.javaClass.simpleName}"
             }
         }
     }
     Kart("2 · Telefon ritmi") {
-        Text("Android'in kendi kullanım kayıtlarından kilit açma, gece kullanımı ve uygulama geçişi ritmini çıkarır. Uygulama adları dışında içerik okunmaz.")
-        val s = sonuc
+        Text(Moduller.telefonRitmi.kisaTanim)
+        val d = durum
         when {
             !izin -> {
-                Text("Kullanım erişimi kapalı. Ayarlar'da Ayna'yı bulup açman gerekiyor.")
-                OutlinedButton(onClick = { kullanimAyarlariniAc(ctx) }) { Text("İzin ver") }
+                Text("Kullanım erişimi kapalı. Ayarlar'da Ayna'yı bulup açman gerekiyor; açınca son 10 günü okurum.")
+                OutlinedButton(onClick = { kullanimAyarlariniAc(ctx) }, modifier = Modifier.testTag("izin_ver")) { Text("İzin ver") }
             }
-            s == null -> Text(hata ?: "Ölçülüyor…")
+            d == null -> Text(hata ?: "Kullanım okunuyor ve model öğreniyor…")
             else -> {
-                val gun = s.gunOnce(s.enEskiOlay) ?: 0L
-                val hedef = 28
-                LinearProgressIndicator(progress = { (gun.toFloat() / hedef).coerceAtMost(1f) }, modifier = Modifier.fillMaxWidth())
-                Text("Son 24 saatte ${s.son24SaatKilitAcma} kez kilit açtın, ${s.son24SaatUygulamaGecisi} kez bir uygulamaya geçtin.", fontWeight = FontWeight.SemiBold)
-                Text("Telefonun $gun günlük ayrıntılı geçmiş tutuyor; ritim bulgusu $hedef gün ister. Ritim analizi bir sonraki sürümde.", style = MaterialTheme.typography.bodySmall)
+                val hedef = 7.0
+                LinearProgressIndicator(progress = { (d.gun / hedef).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                Text("Model ${d.uygulamaOlayi} uygulama açılışı ve ${d.duelloOlayi} düello seçiminden öğrendi (${"%.1f".format(d.gun)} gün).", fontWeight = FontWeight.SemiBold)
+                if (d.siradaki.isNotEmpty()) {
+                    Text("Şu an tahminim: sıradaki uygulaman " + d.siradaki.joinToString(", ") { "${it.first} (%${(it.second * 100).toInt()})" } + ".")
+                }
+                val s = d.sayac
+                if (s.uygulamaN > 0) {
+                    Text("Canlı isabet: ${s.uygulamaN} tahminin %${(100 * s.uygulamaModel / s.uygulamaN).toInt()}'ı doğru; basit yöntem %${(100 * s.uygulamaTaban / s.uygulamaN).toInt()}.", style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
+        hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@Composable
+private fun TahminModulKarti(git: (Ekran) -> Unit) {
+    Kart("3 · Kendini tahmin") {
+        Text(Moduller.kendiniTahmin.kisaTanim)
+        Button(onClick = { git(Ekran.KendiniTahmin) }, modifier = Modifier.testTag("tahmin_ac")) { Text("Oyna") }
+    }
+}
+
+@Composable
+private fun FarkEtmediklerinKarti(git: (Ekran) -> Unit) {
+    Kart("Fark etmediklerin") {
+        Text("Bütün modüllerden toplanan veriyle, davranışında olup büyük olasılıkla fark etmediğin düzenler. Her birinin kanıtı yanında; sen \"bilmiyordum ama doğru / biliyordum / yanlış\" diye puanlarsın.")
+        Button(onClick = { git(Ekran.FarkEtmediklerin) }, modifier = Modifier.testTag("fark_ac")) { Text("Bulgulara bak") }
     }
 }
 
@@ -170,13 +195,12 @@ private fun kullanimAyarlariniAc(ctx: android.content.Context) {
 }
 
 @Composable
-private fun SiradakiModuller() {
-    Kart("Sırada") {
-        listOf(
-            "3 · Kendini tahmin: kendi seçimlerini önceden tahmin edip ne kadar tanıdığını ölçer.",
-            "4 · Galeri hafızası: fotoğraflarının zamanını ve yerini (yüz tanıma olmadan) özetler.",
-            "5 · Bir dakikalık serbest yazı: yazdıklarının konularını ve dilini zamanla izler.",
-            "6 · Ses enerjisi: sesinin enerjisini ölçer, söylediklerini yazıya dökmez.",
-        ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+private fun SiradakiModuller(git: (Ekran) -> Unit) {
+    for ((i, m) in Moduller.hepsi.withIndex().drop(3)) {
+        Kart("${i + 1} · ${m.ad}") {
+            Text(m.kisaTanim)
+            if (m.durum == Durum.SIRADA) Text("Sırada.", style = MaterialTheme.typography.bodySmall)
+            else Button(onClick = { git(Ekran.Modul(m.kimlik)) }, modifier = Modifier.testTag("modul_${m.kimlik}")) { Text("Aç") }
+        }
     }
 }

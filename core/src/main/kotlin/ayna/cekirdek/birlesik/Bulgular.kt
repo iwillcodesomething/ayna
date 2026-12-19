@@ -46,6 +46,12 @@ object Bulgular {
         val kanit: List<String>,
         /** 0–1; istatistiksel güvenin kabaca karşılığı. */
         val guven: Double,
+        /** Çapraz doğrulama için ortak boyut adı (örnek "gece", "saat:<uygulama>"). Aynı boyuttaki bulgular birbirini destekler ya da çelişir. */
+        val boyut: String = "",
+        /** Yön: +1 artış/daha çok, −1 azalış/daha az, 0 yönsüz. */
+        val yon: Int = 0,
+        /** Hangi ham kaynaklardan beslendiği (K4 bağımsızlık): "kullanim", "duello", "beyan", "foto", "yazi", "ses". */
+        val kaynak: Set<String> = emptySet(),
     ) {
         val guvenMetni get() = when {
             guven >= 0.9 -> "Güçlü kanıt"
@@ -126,7 +132,7 @@ object Bulgular {
 
     // ---------------- 1. otomatik zincirler ----------------
 
-    fun otomatikZincirler(g: Girdi): List<Bulgu> {
+    fun otomatikZincirler(g: Girdi, enCok: Int = 6): List<Bulgu> {
         val ad = g.uygulamaAdi
         // Bağlam: oturumdaki son iki adım ("kilit" başlangıcı dahil) → sonraki uygulama.
         val ikili = HashMap<Pair<String, String>, HashMap<String, Int>>()
@@ -151,6 +157,7 @@ object Bulgular {
                 "${tetik(b).replaceFirstChar { it.uppercase() }} neredeyse her seferinde '${ad(j)}' geliyor.",
                 listOf("$n kezden $k tanesinde (${yuzde(k.toDouble() / n)}).", "Bunu önceden bilmek için yalnızca bir önceki adım yetiyor."),
                 guven = (alt / 0.9).coerceAtMost(1.0),
+                boyut = "zincir:$b>$j", yon = 1, kaynak = setOf("kullanim"),
             )
         }
         for ((b, sonraki) in ikili) {
@@ -171,14 +178,15 @@ object Bulgular {
                     "Yalnızca '${ad(b.second)}' açtığında bu oran ${yuzde(tekOran)}; yani zincirin başı belirleyici.",
                 ),
                 guven = (alt / 0.9).coerceAtMost(1.0),
+                boyut = "zincir:${b.first}>${b.second}>$j", yon = 1, kaynak = setOf("kullanim"),
             )
         }
-        return adaylar.sortedByDescending { it.guven }.take(6)
+        return adaylar.sortedByDescending { it.guven }.take(enCok)
     }
 
     // ---------------- 2. saat alışkanlıkları ----------------
 
-    fun saatAliskanliklari(g: Girdi): List<Bulgu> {
+    fun saatAliskanliklari(g: Girdi, enCok: Int = 3): List<Bulgu> {
         val kullanim = g.akis.filter { it.tur == AkisTuru.UYGULAMA }
         val toplamSaat = IntArray(24)
         for (o in kullanim) toplamSaat[yerelDakika(o.zamanMs, g.ofsetDakika) / 60]++
@@ -207,9 +215,10 @@ object Bulgular {
                     "Telefon kullanımının geneline bakınca bu üç saatin payı yalnızca ${yuzde(genelPay)}; yani bu uygulama bu saate bağlanmış.",
                 ),
                 guven = (alt / genelPay / 4).coerceIn(0.5, 1.0),
+                boyut = "saat:$app", yon = 1, kaynak = setOf("kullanim"),
             )
         }
-        return sonuc.sortedByDescending { it.guven }.take(3)
+        return sonuc.sortedByDescending { it.guven }.take(enCok)
     }
 
     // ---------------- 3. söylenen ve yapılan ----------------
@@ -232,6 +241,7 @@ object Bulgular {
                         "${alan.ad} konusunda '${o.emoji} ${o.metin}' için ${i + 1}. sıradaki favorim dedin; seçimlerinde $yer. sırada.",
                         listOf("${bu.size} seçimden çıkan sıralama.", "${ogeler.size} seçenek içinde $yer. sıra."),
                         guven = if (bu.size >= DuelloAnalizi.GUVENILIR_DUELLO) 0.9 else 0.7,
+                        boyut = "beyan:${alan.name}:$id", yon = -1, kaynak = setOf("duello", "beyan"),
                     )
                 }
             }
@@ -243,6 +253,7 @@ object Bulgular {
                     "${alan.ad} konusunda seçimlerinde ${i + 1}. sırada '${o.emoji} ${o.metin}' var, ama söylediğin ilk 5'te yok.",
                     listOf("${bu.size} seçimden çıkan sıralama."),
                     guven = if (bu.size >= DuelloAnalizi.GUVENILIR_DUELLO) 0.85 else 0.65,
+                    boyut = "beyan:${alan.name}:$id", yon = 1, kaynak = setOf("duello", "beyan"),
                 )
             }
         }
@@ -264,6 +275,7 @@ object Bulgular {
                     "Acele seçimler tek tek tutarsız olabilir; bu bulgu tek bir seçime değil, düzene dayanıyor.",
                 ),
                 guven = (1 - f.p).coerceIn(0.0, 1.0),
+                boyut = "acele:${f.ogeId}", yon = if (f.fark > 0) 1 else -1, kaynak = setOf("duello"),
             )
         }
     }
@@ -306,6 +318,7 @@ object Bulgular {
                     "Değişim yavaş olduğu için gün gün fark edilmesi zor; iki dönemi yan yana koyunca görünüyor.",
                 ),
                 guven = (1 - pDeg * m).coerceIn(0.5, 0.99),
+                boyut = "kayma:$app", yon = if (z > 0) 1 else -1, kaynak = setOf("kullanim"),
             )
         }.take(3)
     }
@@ -372,6 +385,7 @@ object Bulgular {
                     "Rastlantı olma olasılığı %${"%.1f".format(p * 100)} (karıştırma sınaması).",
                 ),
                 guven = (1 - p).coerceIn(0.0, 1.0),
+                boyut = "gece", yon = if (fark > 0) 1 else -1, kaynak = setOf("kullanim"),
             ),
         )
     }
