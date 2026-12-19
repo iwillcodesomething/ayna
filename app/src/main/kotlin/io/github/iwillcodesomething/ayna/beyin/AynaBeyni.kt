@@ -60,6 +60,7 @@ object AynaBeyni {
             val app = ctx.applicationContext
             val izin = runCatching { KullanimOlcumu.izinVarMi(app) }.getOrDefault(false)
             val simdi = System.currentTimeMillis()
+            val nesil = SifreliVeritabani.nesil
             // 1) Kısa yazma: yeni kullanım olaylarını akışa ekle, modelin kaydını oku.
             class Okunan(val akis: List<AkisOlayi>, val blob: ByteArray?, val sayac: CanliOgrenme.Sayac, val sonMs: Long, val sonSayi: Int)
             val okunan = SifreliVeritabani.yazmaKilidi.withLock {
@@ -84,13 +85,18 @@ object AynaBeyni {
             // 3) Kısa yazma: modeli kaydet.
             if (sonuc.yeniOlay > 0 || okunan.blob == null) {
                 SifreliVeritabani.yazmaKilidi.withLock {
-                    SifreliVeritabani.ac(app).use { db ->
+                    // Bu sırada "Hepsini sil" yapıldıysa eski verinin modeli yeni veritabanına yazılmaz.
+                    if (SifreliVeritabani.nesil == nesil) SifreliVeritabani.ac(app).use { db ->
                         db.blobYaz(BLOB, sonuc.model.disaAktar())
                         db.bilgiYaz(SAYAC, sonuc.sayac.metin())
                         db.bilgiYaz(SON_MS, sonuc.sonOgrenilenMs.toString())
                         db.bilgiYaz(SON_SAYI, sonuc.sonMsSayisi.toString())
                     }
                 }
+            }
+            if (SifreliVeritabani.nesil != nesil) {
+                unut()
+                return@withLock Durum(CanliOgrenme.Sayac(), 0, 0, 0, 0, izin, 0.0, emptyList())
             }
             model = sonuc.model
             taban = sonuc.taban

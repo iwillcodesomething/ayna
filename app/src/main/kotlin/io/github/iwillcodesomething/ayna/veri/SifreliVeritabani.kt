@@ -15,6 +15,7 @@ import ayna.cekirdek.model.OlayTuru
 import net.zetetic.database.DatabaseErrorHandler
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteDatabaseHook
+import kotlinx.coroutines.sync.withLock
 import java.io.Closeable
 import java.time.Instant
 
@@ -93,10 +94,19 @@ class SifreliVeritabani private constructor(private val db: SQLiteDatabase) : Cl
             return SifreliVeritabani(db)
         }
 
-        /** Veritabanını, parolayı ve anahtarı siler. Kurtarılamaz. */
+        /** "Hepsini sil" her yapıldığında artar; o sırada sürmekte olan işler eski veriyi yeni veritabanına yazmaz. */
+        @Volatile var nesil = 0
+            private set
+
+        /** Veritabanını, parolayı ve anahtarı siler. Kurtarılamaz. Süren bir yazmanın bitmesini bekler. */
         fun hepsiniSil(ctx: Context) {
-            ctx.deleteDatabase(DOSYA)
-            AnahtarKasasi.yokEt(ctx)
+            kotlinx.coroutines.runBlocking {
+                yazmaKilidi.withLock {
+                    nesil++
+                    ctx.deleteDatabase(DOSYA)
+                    AnahtarKasasi.yokEt(ctx)
+                }
+            }
         }
     }
 
