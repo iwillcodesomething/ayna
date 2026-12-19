@@ -120,14 +120,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ayna-dagitim
-          path: dagitim
+      # Önce depo (sürüm notları için), sonra APK: checkout çalışma klasörünü temizler.
       - uses: actions/checkout@v5
         if: ${{ inputs.surum != '' }}
         with:
           sparse-checkout: docs
+      - uses: actions/download-artifact@v4
+        with:
+          name: ayna-dagitim
+          path: dagitim
+      - name: APK yerinde mi
+        run: ls -la dagitim/ayna.apk
       - name: Adlı sürüm (ön sürüm değil)
         if: ${{ inputs.surum != '' }}
         uses: softprops/action-gh-release@v2
@@ -138,6 +141,7 @@ jobs:
           prerelease: false
           make_latest: "true"
           body_path: docs/SURUM-NOTLARI.md
+          fail_on_unmatched_files: true
           files: |
             dagitim/ayna.apk
       - uses: softprops/action-gh-release@v2
