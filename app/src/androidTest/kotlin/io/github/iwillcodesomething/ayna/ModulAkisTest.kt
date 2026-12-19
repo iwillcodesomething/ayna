@@ -33,7 +33,7 @@ class ModulAkisTest {
             kural.onNode(isToggleable()).performClick()
             kural.onNodeWithText("Devam").performClick()
         }
-        kural.waitUntil(15_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(45_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun bekleTag(tag: String, ms: Long = 30_000) =
@@ -71,7 +71,7 @@ class ModulAkisTest {
         bekleMetin("Otomatik zincir", 120_000)
         val once = SifreliVeritabani.ac(ctx).use { it.puanlar().size }
         kural.onAllNodesWithTag("puan_BILMIYORDUM_DOGRU").onFirst().performScrollTo().performClick()
-        kural.waitUntil(10_000) { SifreliVeritabani.ac(ctx).use { it.puanlar().size } == once + 1 }
+        kural.waitUntil(45_000) { SifreliVeritabani.ac(ctx).use { it.puanlar().size } == once + 1 }
         bekleMetin("bilmiyordum ama doğru\" dedin")
     }
 

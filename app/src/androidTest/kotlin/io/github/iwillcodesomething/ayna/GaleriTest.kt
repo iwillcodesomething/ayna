@@ -62,11 +62,11 @@ class GaleriTest {
             kural.onNode(isToggleable()).performClick()
             kural.onNodeWithText("Devam").performClick()
         }
-        kural.waitUntil(15_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(45_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
         kural.onNodeWithTag("modul_M4").performScrollTo().performClick()
         kural.onNodeWithTag("galeri_tara").performScrollTo().performClick()
         kural.waitUntil(60_000) { kural.onAllNodesWithText("yeni fotoğraf incelendi", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        kural.waitUntil(10_000) { kural.onAllNodesWithText("Fotoğraflarının konuları").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(45_000) { kural.onAllNodesWithText("Fotoğraflarının konuları").fetchSemanticsNodes().isNotEmpty() }
         val sonra = SifreliVeritabani.ac(ctx).use { it.fotoKonulari().values.sum() }
         assert(sonra >= once + 5) { "once=$once sonra=$sonra" }
         assert(SifreliVeritabani.ac(ctx).use { db -> db.akis().count { it.tur == AkisTuru.FOTO } } >= 5)

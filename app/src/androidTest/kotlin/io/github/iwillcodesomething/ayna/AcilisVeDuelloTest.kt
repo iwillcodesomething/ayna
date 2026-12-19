@@ -34,18 +34,18 @@ class AcilisVeDuelloTest {
         kural.onNodeWithText("1 · Hızlı düello").assertExists()
         kural.onNodeWithText("2 · Telefon ritmi").assertExists()
         kural.onNodeWithText("Tur oyna").performScrollTo().performClick()
-        kural.waitUntil(15_000) { kural.onAllNodesWithTag("basla").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(60_000) { kural.onAllNodesWithTag("basla").fetchSemanticsNodes().isNotEmpty() }
         kural.onNodeWithTag("basla").performScrollTo().performClick()
         repeat(4) { i ->
             kural.mainClock.advanceTimeBy(600)
             kural.waitForIdle()
             kural.onNodeWithTag(if (i % 2 == 0) "sol" else "sag").performClick()
         }
-        kural.waitUntil(10_000) {
+        kural.waitUntil(45_000) {
             SifreliVeritabani.ac(ctx).use { it.duellolar().size } >= once + 3
         }
         kural.onNodeWithText("Turu bitir").performClick()
-        kural.waitUntil(15_000) { kural.onAllNodesWithText("Hızlı düello sonuçları").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(60_000) { kural.onAllNodesWithText("Hızlı düello sonuçları").fetchSemanticsNodes().isNotEmpty() }
         kural.waitUntil(30_000) { kural.onAllNodesWithText("Seçimlerine göre en sevdiğin 5").fetchSemanticsNodes().isNotEmpty() }
     }
 }

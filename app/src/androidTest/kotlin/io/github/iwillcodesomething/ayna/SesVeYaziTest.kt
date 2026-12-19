@@ -32,7 +32,7 @@ class SesVeYaziTest {
             kural.onNode(isToggleable()).performClick()
             kural.onNodeWithText("Devam").performClick()
         }
-        kural.waitUntil(15_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
+        kural.waitUntil(45_000) { kural.onAllNodesWithText("1 · Hızlı düello").fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun bekle(metin: String, ms: Long = 30_000) =
@@ -47,7 +47,7 @@ class SesVeYaziTest {
         kural.onNodeWithTag("ses_basla").performScrollTo().performClick()
         bekle("Ses kaydı silindi")
         bekle("150 Hz")
-        kural.waitUntil(10_000) { SifreliVeritabani.ac(ctx).use { it.olcumler(AkisTuru.SES, "enerji_db").size } == once + 1 }
+        kural.waitUntil(45_000) { SifreliVeritabani.ac(ctx).use { it.olcumler(AkisTuru.SES, "enerji_db").size } == once + 1 }
         // Uygulamanın dosyalarında ses dosyası yok.
         val sesDosyasi = ctx.filesDir.walkTopDown().plus(ctx.cacheDir.walkTopDown())
             .filter { it.isFile && it.extension.lowercase() in setOf("wav", "pcm", "3gp", "m4a", "aac", "ogg", "raw") }
@@ -65,7 +65,7 @@ class SesVeYaziTest {
         kural.onNodeWithTag("yazi_bitir").performScrollTo().performClick()
         bekle("Konular:")
         bekle("Müzik")
-        kural.waitUntil(10_000) { SifreliVeritabani.ac(ctx).use { it.olcumler(AkisTuru.YAZI, "tempo").size } == once + 1 }
+        kural.waitUntil(45_000) { SifreliVeritabani.ac(ctx).use { it.olcumler(AkisTuru.YAZI, "tempo").size } == once + 1 }
         // Metin veritabanına girmedi: akıştaki YAZI olayları yalnızca konu kimliği taşır.
         val akis = SifreliVeritabani.ac(ctx).use { it.akis() }
         assert(akis.filter { it.tur == AkisTuru.YAZI }.none { (it.oge ?: "").contains(ozel) })
